@@ -1,0 +1,15 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.openswmm.plugins.geopackage",
+  "caption": "GeoPackage I/O Plugin",
+  "description": "Reads and writes SWMM model definitions, simulation results, and observed data using the OGC GeoPackage format (SQLite with spatial extensions). Supports multi-run storage, network topology queries, and calibration workflows in a single .gpkg file.",
+  "version": "1.0.0",
+  "vendor": "HydroCouple",
+  "license": "Apache-2.0",
+  "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+  "parts": [
+    {
+      "kind": "engine-io"
+    }
+  ]
+}

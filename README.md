@@ -1,1 +1,71 @@
-# hydrocouple.registry
+# HydroCouple Registry
+
+The catalogue of components, plugins and assistant skills for the HydroCouple and OpenSWMM
+software. It is the one place to find what exists, who maintains it, how it is licensed and
+where its releases are.
+
+## How it works
+
+1. **An author registers once.** One small file in this repository points to the author's own
+   repository and says what the component is for.
+2. **Each release describes itself.** The author's build writes a manifest,
+   `hydrocouple-component.json`, and attaches it to the release. It names the version, the
+   licence, the parts, and every downloadable file with its SHA-256 checksum.
+3. **The registry joins the two.** A job here reads the manifests and writes one file,
+   `index.json`, for the HydroCouple website and SWMMVis to read.
+
+**The registry never holds a binary.** Downloads come from the author's own releases. Source,
+licence, releases and citation stay with the author.
+
+## Registered is not endorsed
+
+Every listing carries a tier. The registry sets it; an author cannot.
+
+| Tier | Meaning |
+|---|---|
+| Built in | Part of the engine or SWMMVis. Nothing to install. |
+| Bundled | First-party, shipped with the installers. |
+| Verified | Third-party, checked against a named release. |
+| Community | Third-party, listed. The listing was reviewed; the code was not. |
+
+## Status
+
+This registry is new. As of December 2026:
+
+- Listed: the six file-format plugins that are built into the OpenSWMM engine.
+- The index is not signed yet, and SWMMVis does not install from it yet.
+- No component is Verified. The checks for that tier are not published yet.
+- First-party entries keep their manifest in this repository
+  (`components/<id>.manifest.json`) until their builds write one. Third-party entries may not.
+
+## Layout
+
+```
+components/<id>.toml        one file per component, added by pull request
+skills/<id>.toml            one file per skill or skill pack; same rules
+categories.toml             the lists an entry chooses from: kinds, functions, domains, tiers
+tiers.toml                  the tier of each listing; changed by maintainers only
+schema/                     JSON Schemas for the release manifest and the index
+tools/                      the validator and the index builder (Python standard library only)
+tests/                      tests for the tools
+```
+
+## List a component or a skill
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the steps and
+[LISTING_POLICY.md](LISTING_POLICY.md) for what is accepted.
+
+## Run the checks
+
+Python 3.11 or later; nothing to install.
+
+```
+python tools/validate.py
+python -m unittest discover -s tests
+python tools/build_index.py --offline --sequence 1 --generated 2026-01-01
+```
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE). Each listed component has its own licence, stated in its
+listing.

@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HydroCouple component release manifest, version 1",
+  "description": "hydrocouple-component.json: written by a component's build and attached to each release in its author's repository. It never states a tier; the registry sets that.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "caption",
+    "description",
+    "version",
+    "vendor",
+    "license",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "hydrocouple.component/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "maxLength": 128
+    },
+    "caption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9][A-Za-z0-9.+-]*$",
+      "maxLength": 64
+    },
+    "vendor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "An SPDX licence expression where one exists."
+    },
+    "url": {
+      "$ref": "#/$defs/httpsUrl"
+    },
+    "citation": {
+      "$ref": "#/$defs/httpsUrl"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    }
+  },
+  "$defs": {
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$",
+      "maxLength": 512
+    },
+    "names": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "engine-io",
+            "compute-backend",
+            "model-component",
+            "adapter",
+            "workflow",
+            "gui-extension",
+            "python-extension",
+            "agent-skill",
+            "environment",
+            "content-pack"
+          ]
+        },
+        "capabilities": {
+          "$ref": "#/$defs/names"
+        },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        },
+        "exchange": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exchangeItem"
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exchangeItem"
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "install": {
+          "type": "object",
+          "required": [
+            "method",
+            "requirement"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "enum": [
+                "pip"
+              ]
+            },
+            "requirement": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "openswmmMcp": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "toolsets": {
+              "$ref": "#/$defs/names"
+            },
+            "tools": {
+              "$ref": "#/$defs/names"
+            }
+          }
+        }
+      }
+    },
+    "exchangeItem": {
+      "type": "object",
+      "required": [
+        "quantity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quantity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "geometry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "platform",
+        "url",
+        "sha256",
+        "size"
+      ],
+      "additionalProperties": false,
+      "description": "A file in the author's own release. The registry never holds the file itself.",
+      "properties": {
+        "platform": {
+          "enum": [
+            "linux",
+            "macos",
+            "windows",
+            "any"
+          ]
+        },
+        "arch": {
+          "enum": [
+            "x86_64",
+            "arm64"
+          ]
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

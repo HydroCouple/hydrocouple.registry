@@ -1,0 +1,12 @@
+# The tier of each listing. Only registry maintainers change this file.
+# A component that is not named here is listed as "community".
+# "verified" belongs to one checked version of a component and is not set here yet.
+
+[tiers]
+# Compiled into the OpenSWMM engine. Nothing to install.
+"org.hydrocouple.openswmm.builtin.input" = "built-in"
+"org.hydrocouple.openswmm.builtin.output" = "built-in"
+"org.hydrocouple.openswmm.builtin.report" = "built-in"
+"org.hydrocouple.openswmm.builtin.state_io" = "built-in"
+"org.hydrocouple.openswmm.plugins.geopackage" = "built-in"
+"org.hydrocouple.openswmm.plugins.hdf5" = "built-in"

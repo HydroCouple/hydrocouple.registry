@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.openswmm.builtin.state_io"
+repository  = "https://github.com/HydroCouple/openswmm.engine"
+maintainers = ["@HydroCouple"]
+function    = "data"
+domains     = []
+keywords    = ["hot-start", "state"]

@@ -1,0 +1,52 @@
+# Controlled lists for the HydroCouple Registry.
+# A term is added or changed by pull request to this file, so the lists grow by
+# decision and not by drift.
+
+# Kind: how a part attaches. Fixed by the interface the part implements.
+[kinds]
+engine-io        = { label = "Engine file format",       description = "Reads or writes a file format through the engine plugin SDK." }
+compute-backend  = { label = "Compute backend",          description = "Runs the 2D solver on other hardware through the GPU plugin interface." }
+model-component  = { label = "Model component",          description = "A HydroCouple model component, loaded by the engine host or Composer." }
+adapter          = { label = "Adapter",                  description = "A HydroCouple adapted-output factory that transforms data between components." }
+workflow         = { label = "Workflow",                 description = "A HydroCouple workflow component that drives a composition." }
+gui-extension    = { label = "SWMMVis extension",        description = "A panel or tool loaded by SWMMVis." }
+python-extension = { label = "SWMMVis Python extension", description = "A Python package that extends SWMMVis." }
+agent-skill      = { label = "Assistant skill",          description = "Instructions an AI assistant follows, in the open Agent Skills format." }
+environment      = { label = "Learning environment",     description = "A Gymnasium environment for control and optimization." }
+content-pack     = { label = "Content pack",             description = "Data files with no code: reaction decks, templates, benchmark cases." }
+
+# Function: what a component is for. Exactly one per component.
+[functions]
+simulation     = { label = "Simulation",     description = "Computes a physical process." }
+coupling       = { label = "Coupling",       description = "Moves or transforms data between components." }
+data           = { label = "Data",           description = "File formats, time series, GIS and sensors." }
+compute        = { label = "Compute",        description = "Runs existing numerics on other hardware." }
+model-building = { label = "Model building", description = "Meshing, import and set-up." }
+calibration    = { label = "Calibration",    description = "Calibration and optimization." }
+uncertainty    = { label = "Uncertainty",    description = "Uncertainty and sensitivity analysis." }
+control        = { label = "Control",        description = "Real-time control, operations and learning environments." }
+interface      = { label = "Interface",      description = "Panels, views and reports." }
+analysis       = { label = "Analysis",       description = "Engineering analysis and reporting workflows." }
+verification   = { label = "Verification",   description = "Benchmark cases, checkers, provenance and audit." }
+
+# Domain: which part of the water cycle. Zero or more per component.
+[domains]
+hydrology            = { label = "Hydrology",            description = "Rainfall, runoff and catchment processes." }
+network-hydraulics   = { label = "Network hydraulics",   description = "Flow in pipes, channels and structures." }
+surface-flow-2d      = { label = "2D surface flow",      description = "Overland flow on a mesh." }
+groundwater          = { label = "Groundwater",          description = "Subsurface flow and exchange with the surface." }
+water-quality        = { label = "Water quality",        description = "Transport and reaction of constituents." }
+sediment             = { label = "Sediment",             description = "Erosion, transport and deposition." }
+heat                 = { label = "Heat",                 description = "Water temperature and heat exchange." }
+green-infrastructure = { label = "Green infrastructure", description = "Low impact development and source controls." }
+receiving-waters     = { label = "Receiving waters",     description = "Rivers, lakes, estuaries and coasts." }
+treatment            = { label = "Treatment",            description = "Treatment plants and processes." }
+distribution         = { label = "Distribution",         description = "Pressurized water supply networks." }
+forcing              = { label = "Forcing",              description = "Rainfall, climate and boundary inputs." }
+
+# Tier: how far a listing has been checked. Set by the registry, never by an author.
+[tiers]
+built-in  = { label = "Built in",  description = "Part of the engine or SWMMVis. Nothing to install." }
+bundled   = { label = "Bundled",   description = "First-party, shipped with the installers." }
+verified  = { label = "Verified",  description = "Third-party, checked against a named release." }
+community = { label = "Community", description = "Third-party, listed. The listing was reviewed; the code was not." }

@@ -1,0 +1,16 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.openswmm.builtin.report",
+  "caption": "Default SWMM Report Plugin",
+  "description": "Writes the SWMM summary report file (.rpt).",
+  "version": "1.0.0",
+  "vendor": "HydroCouple",
+  "license": "Apache-2.0",
+  "url": "https://hydrocouple.org",
+  "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+  "parts": [
+    {
+      "kind": "engine-io"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.openswmm.builtin.report"
+repository  = "https://github.com/HydroCouple/openswmm.engine"
+maintainers = ["@HydroCouple"]
+function    = "data"
+domains     = []
+keywords    = ["rpt", "report"]

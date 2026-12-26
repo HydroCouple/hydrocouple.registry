@@ -1,0 +1,15 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.openswmm.plugins.hdf5",
+  "caption": "HDF5 Model I/O Plugin",
+  "description": "Writes SWMM model definitions to a columnar HDF5 container: one group per object class, one array per attribute, in AUTHORED units. Intended for array-shaped consumers — h5py, xarray, MATLAB, notebooks — that want the model without parsing text or issuing SQL. See src/engine/io/hdf5/STRATEGY.md.",
+  "version": "1.0.0",
+  "vendor": "HydroCouple",
+  "license": "Apache-2.0",
+  "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+  "parts": [
+    {
+      "kind": "engine-io"
+    }
+  ]
+}

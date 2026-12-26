@@ -1,0 +1,24 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check every entry
+        run: python tools/validate.py
+      - name: Test the tools
+        run: python -m unittest discover -s tests -v
+      - name: Build the index without the network
+        run: python tools/build_index.py --offline --sequence 1 --generated 1970-01-01
