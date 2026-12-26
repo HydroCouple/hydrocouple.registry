@@ -9,6 +9,9 @@ licence stay with you.
 - Its latest release has a file named `hydrocouple-component.json` attached. The format is in
   [schema/component-1.schema.json](schema/component-1.schema.json). Every downloadable file
   it names is an asset of your own release, given with its SHA-256 checksum and size.
+- If one repository holds several listed components, attach one file for each instead, named
+  `<id>.hydrocouple-component.json`. The registry reads that name first and the plain name
+  only when the release has no such file.
 
 ## Steps
 

@@ -13,7 +13,8 @@ A listing is accepted when all of these hold:
 2. **Control.** The person who opens the pull request is shown to maintain the repository the
    entry points to.
 3. **Manifest.** The latest release of that repository carries a valid
-   `hydrocouple-component.json` whose id is the entry's id.
+   `hydrocouple-component.json`, or `<id>.hydrocouple-component.json`, whose id is the
+   entry's id.
 4. **Licence.** The manifest states the licence, and it is the licence in the repository.
 5. **Categories.** The function and domains come from `categories.toml`.
 6. **No binaries here.** Every downloadable file is an asset of the author's own release,
