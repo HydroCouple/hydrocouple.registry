@@ -1,7 +1,8 @@
 name: Harvest and publish the index
 
 # Reads each listed component's release manifest, builds index.json and puts it
-# on the `index` branch, which holds that one file and nothing else.
+# on the `index` branch, which holds that one file and nothing else. The same file
+# is then served at https://registry.hydrocouple.org/index.json.
 on:
   push:
     branches: [main]
@@ -33,3 +34,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: sh tools/publish_index.sh site "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  # In its own job: deploy-pages can look the artifact up before an upload made in its
+  # own job is listed.
+  serve:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
