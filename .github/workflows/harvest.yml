@@ -21,7 +21,8 @@ jobs:
     if: github.repository == 'HydroCouple/hydrocouple.registry'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # v6 or later: earlier versions cannot check out a SHA-256 repository such as this one.
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

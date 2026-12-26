@@ -2,9 +2,11 @@
 # Replace the `index` branch of a repository with one commit holding index.json.
 #   sh tools/publish_index.sh <folder holding index.json> <repository to push to>
 set -eu
+# Use the object format (SHA-1 or SHA-256) of the repository this is run from.
+format=$(git rev-parse --show-object-format)
 cd "$1"
 rm -rf .git
-git init -q -b index
+git init -q -b index --object-format="$format"
 git add index.json
 git -c user.name="github-actions[bot]" \
     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
