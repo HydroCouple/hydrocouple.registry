@@ -10,7 +10,9 @@ where its releases are.
    repository and says what the component is for.
 2. **Each release describes itself.** The author's build writes a manifest,
    `hydrocouple-component.json`, and attaches it to the release. It names the version, the
-   licence, the parts, and every downloadable file with its SHA-256 checksum.
+   licence, the parts, and every downloadable file with its SHA-256 checksum. A repository
+   that holds several components attaches one for each, named
+   `<id>.hydrocouple-component.json`.
 3. **The registry joins the two.** A job here reads the manifests and writes one file,
    `index.json`, for the HydroCouple website and SWMMVis to read. It is served at
    <https://registry.hydrocouple.org/index.json>.

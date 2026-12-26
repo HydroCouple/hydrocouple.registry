@@ -8,6 +8,7 @@ import json
 import shutil
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -235,24 +236,26 @@ class Harvest(unittest.TestCase):
         return index, notes
 
     def test_release_manifest_is_listed_as_community(self):
-        index, notes = self.build("harvest_good", lambda repository: GOOD_MANIFEST)
+        index, notes = self.build("harvest_good", lambda repository, ident: GOOD_MANIFEST)
         self.assertEqual(notes, [])
         self.assertEqual([(c["id"], c["tier"]) for c in index["components"]],
                          [("org.example.rain", "community")])
 
     def test_release_manifest_for_another_id_is_left_out(self):
         index, notes = self.build("harvest_other_id",
-                                  lambda repository: {**GOOD_MANIFEST, "id": "org.example.other"})
+                                  lambda repository, ident: {**GOOD_MANIFEST,
+                                                             "id": "org.example.other"})
         self.assertEqual(index["components"], [])
         self.assertIn("not valid", notes[0])
 
     def test_invalid_release_manifest_is_left_out(self):
-        index, notes = self.build("harvest_invalid", lambda repository: {"id": "org.example.rain"})
+        index, notes = self.build("harvest_invalid",
+                                  lambda repository, ident: {"id": "org.example.rain"})
         self.assertEqual(index["components"], [])
         self.assertIn("not valid", notes[0])
 
     def test_unreachable_release_is_left_out(self):
-        def fetch(repository):
+        def fetch(repository, ident):
             raise OSError("HTTP Error 404: Not Found")
         index, notes = self.build("harvest_unreachable", fetch)
         self.assertEqual(index["components"], [])
@@ -262,6 +265,93 @@ class Harvest(unittest.TestCase):
         index, notes = self.build("harvest_offline", None)
         self.assertEqual(index["components"], [])
         self.assertIn("offline", notes[0])
+
+
+class ReleaseAssets(unittest.TestCase):
+    """Which file of a release is read. `read` stands in for the network."""
+    BASE = "https://github.com/example/rain/releases/latest/download/"
+    OWN = BASE + "org.example.rain.hydrocouple-component.json"
+    PLAIN = BASE + "hydrocouple-component.json"
+
+    def fetch(self, assets: dict, ident: str = "org.example.rain"):
+        """Fetch from a release holding `assets` (url -> bytes, or an HTTP status to fail with)."""
+        asked = []
+
+        def read(url):
+            asked.append(url)
+            found = assets.get(url, 404)
+            if isinstance(found, int):
+                raise urllib.error.HTTPError(url, found, "refused", None, None)
+            return found
+        try:
+            return build_index.fetch_release_manifest(GOOD_ENTRY["repository"], ident, read), asked
+        except (OSError, ValueError) as err:
+            return err, asked
+
+    def test_the_file_named_for_the_id_is_read_first(self):
+        manifest, asked = self.fetch({self.OWN: json.dumps(GOOD_MANIFEST).encode(),
+                                      self.PLAIN: b"not read"})
+        self.assertEqual(manifest, GOOD_MANIFEST)
+        self.assertEqual(asked, [self.OWN])
+
+    def test_the_plain_name_is_read_when_no_file_is_named_for_the_id(self):
+        manifest, asked = self.fetch({self.PLAIN: json.dumps(GOOD_MANIFEST).encode()})
+        self.assertEqual(manifest, GOOD_MANIFEST)
+        self.assertEqual(asked, [self.OWN, self.PLAIN])
+
+    def test_a_release_with_neither_file_is_an_error(self):
+        err, asked = self.fetch({})
+        self.assertIsInstance(err, urllib.error.HTTPError)
+        self.assertEqual(err.code, 404)
+        self.assertEqual(asked, [self.OWN, self.PLAIN])
+
+    def test_a_failure_other_than_not_found_is_not_hidden_by_the_plain_name(self):
+        err, asked = self.fetch({self.OWN: 503, self.PLAIN: json.dumps(GOOD_MANIFEST).encode()})
+        self.assertIsInstance(err, urllib.error.HTTPError)
+        self.assertEqual(err.code, 503)
+        self.assertEqual(asked, [self.OWN])
+
+    def test_a_file_over_the_size_limit_is_refused(self):
+        err, _ = self.fetch({self.OWN: b" " * (build_index.MAX_MANIFEST_BYTES + 1)})
+        self.assertIsInstance(err, ValueError)
+        self.assertIn("org.example.rain.hydrocouple-component.json is larger", str(err))
+
+    def test_two_components_of_one_repository_are_each_listed_from_their_own_file(self):
+        snow = {**GOOD_ENTRY, "id": "org.example.snow"}
+        snow_manifest = {**GOOD_MANIFEST, "id": "org.example.snow", "caption": "Snowmelt"}
+        assets = {self.OWN: json.dumps(GOOD_MANIFEST).encode(),
+                  self.BASE + "org.example.snow.hydrocouple-component.json":
+                      json.dumps(snow_manifest).encode()}
+        root = make_registry("harvest_two_in_one_repository", {
+            "components/org.example.rain.toml": toml_text(GOOD_ENTRY),
+            "components/org.example.snow.toml": toml_text(snow)})
+        index, notes = build_index.build_index(
+            root, 3, "2026-12-25",
+            lambda repository, ident: build_index.fetch_release_manifest(
+                repository, ident, lambda url: assets[url]))
+        (root / "index.json").write_bytes(build_index.to_bytes(index))
+        self.assertEqual(notes, [])
+        self.assertEqual([(c["id"], c["manifest"]["caption"]) for c in index["components"]],
+                         [("org.example.rain", "Rainfall Ensemble"),
+                          ("org.example.snow", "Snowmelt")])
+
+    def test_a_plain_file_for_another_component_of_the_repository_is_left_out(self):
+        root = make_registry("harvest_plain_file_is_anothers", {
+            "components/org.example.snow.toml":
+                toml_text({**GOOD_ENTRY, "id": "org.example.snow"})})
+        asked = []
+
+        def read(url):
+            asked.append(url)
+            if url != self.PLAIN:
+                raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+            return json.dumps(GOOD_MANIFEST).encode()
+        index, notes = build_index.build_index(
+            root, 3, "2026-12-25",
+            lambda repository, ident: build_index.fetch_release_manifest(repository, ident, read))
+        self.assertEqual(index["components"], [])
+        self.assertIn("not valid", notes[0])
+        self.assertEqual(asked[-1], self.PLAIN)
 
 
 if __name__ == "__main__":

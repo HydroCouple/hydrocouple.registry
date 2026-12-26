@@ -4,9 +4,10 @@
     python tools/build_index.py --sequence N --generated YYYY-MM-DD [--offline] [--output FILE]
 
 An entry whose manifest is kept in the registry is listed from that file. Any
-other entry is listed from `hydrocouple-component.json` on the latest release
-of its repository; with --offline those entries are left out. The same inputs
-always give the same bytes.
+other entry is listed from the manifest on the latest release of its repository:
+`<id>.hydrocouple-component.json` if the release has it, else
+`hydrocouple-component.json`. With --offline those entries are left out. The
+same inputs always give the same bytes.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import argparse
 import json
 import sys
 import tomllib
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -23,14 +25,31 @@ MANIFEST_ASSET = "hydrocouple-component.json"
 MAX_MANIFEST_BYTES = 1 << 20
 
 
-def fetch_release_manifest(repository: str):
-    """The manifest attached to the latest release of a GitHub repository."""
-    url = f"{repository}/releases/latest/download/{MANIFEST_ASSET}"
+def read_url(url: str) -> bytes:
+    """Up to one byte more than a manifest may hold, so that a larger file is noticed."""
     request = urllib.request.Request(url, headers={"User-Agent": "hydrocouple-registry"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        data = response.read(MAX_MANIFEST_BYTES + 1)
+        return response.read(MAX_MANIFEST_BYTES + 1)
+
+
+def fetch_release_manifest(repository: str, ident: str, read=read_url):
+    """The manifest for `ident` attached to the latest release of a GitHub repository.
+
+    A repository that holds several components attaches one file for each, named
+    `<id>.hydrocouple-component.json`. That name is tried first; only when the
+    release has no such file is the plain name read.
+    """
+    base = f"{repository}/releases/latest/download/"
+    name = f"{ident}.{MANIFEST_ASSET}"
+    try:
+        data = read(base + name)
+    except urllib.error.HTTPError as err:
+        if err.code != 404:
+            raise
+        name = MANIFEST_ASSET
+        data = read(base + name)
     if len(data) > MAX_MANIFEST_BYTES:
-        raise ValueError(f"{MANIFEST_ASSET} is larger than {MAX_MANIFEST_BYTES} bytes")
+        raise ValueError(f"{name} is larger than {MAX_MANIFEST_BYTES} bytes")
     return json.loads(data)
 
 
@@ -48,7 +67,7 @@ def build_index(root: Path, sequence: int, generated: str, fetch=None):
                 notes.append(f"{entry['id']}: left out (offline, manifest is in its release)")
                 continue
             try:
-                manifest = fetch(entry["repository"])
+                manifest = fetch(entry["repository"], entry["id"])
             except (OSError, ValueError) as err:
                 notes.append(f"{entry['id']}: left out, no release manifest could be read ({err})")
                 continue
