@@ -12,7 +12,8 @@ where its releases are.
    `hydrocouple-component.json`, and attaches it to the release. It names the version, the
    licence, the parts, and every downloadable file with its SHA-256 checksum.
 3. **The registry joins the two.** A job here reads the manifests and writes one file,
-   `index.json`, for the HydroCouple website and SWMMVis to read.
+   `index.json`, for the HydroCouple website and SWMMVis to read. It is served at
+   <https://registry.hydrocouple.org/index.json>.
 
 **The registry never holds a binary.** Downloads come from the author's own releases. Source,
 licence, releases and citation stay with the author.
