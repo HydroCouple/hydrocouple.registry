@@ -14,6 +14,7 @@ python-extension = { label = "SWMMVis Python extension", description = "A Python
 agent-skill      = { label = "Assistant skill",          description = "Instructions an AI assistant follows, in the open Agent Skills format." }
 environment      = { label = "Learning environment",     description = "A Gymnasium environment for control and optimization." }
 content-pack     = { label = "Content pack",             description = "Data files with no code: reaction decks, templates, benchmark cases." }
+web-app          = { label = "Browser tool",             description = "Runs in a web browser, WebAssembly tools included. Nothing to install." }
 
 # Function: what a component is for. Exactly one per component.
 [functions]

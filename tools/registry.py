@@ -120,6 +120,11 @@ def manifest_problems(root: Path, manifest, entry_id: str, entry_dir: str) -> li
         out.append(f"manifest id {manifest['id']!r} is not the entry's id {entry_id!r}")
     if entry_dir == "skills" and any(p["kind"] != "agent-skill" for p in manifest["parts"]):
         out.append("an entry under skills/ may hold agent-skill parts only")
+    for i, part in enumerate(manifest["parts"]):
+        if part["kind"] == "web-app" and "launch" not in part:
+            out.append(f"$.parts[{i}]: a web-app needs 'launch', the address it opens at")
+        elif part["kind"] != "web-app" and "launch" in part:
+            out.append(f"$.parts[{i}]: only a web-app has 'launch'")
     return out
 
 
