@@ -4,8 +4,11 @@
 
 Every file a test writes goes under tests/output/, where it can be read afterwards.
 """
+import base64
+import hashlib
 import json
 import shutil
+import subprocess
 import sys
 import unittest
 import urllib.error
@@ -17,6 +20,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import build_index  # noqa: E402
 import registry  # noqa: E402
+import sign_index  # noqa: E402
 
 GOOD_ENTRY = {
     "id": "org.example.rain",
@@ -352,6 +356,178 @@ class ReleaseAssets(unittest.TestCase):
         self.assertEqual(index["components"], [])
         self.assertIn("not valid", notes[0])
         self.assertEqual(asked[-1], self.PLAIN)
+
+
+# RFC 8032, section 7.1, tests 1 and 2: private keys that are published in that document,
+# so they protect nothing. Each is (private seed, public key), in hexadecimal.
+RFC_KEYS = {
+    "first": ("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+              "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"),
+    "second": ("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+               "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c"),
+}
+
+
+def openssl_signs_ed25519() -> bool:
+    try:
+        return b"ED25519" in subprocess.run(["openssl", "list", "-signature-algorithms"],
+                                            capture_output=True, check=False).stdout.upper()
+    except FileNotFoundError:
+        return False
+
+
+@unittest.skipUnless(openssl_signs_ed25519(), "needs an openssl program that signs Ed25519")
+class SigningTheIndex(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = OUTPUT / "signing"
+        shutil.rmtree(cls.folder, ignore_errors=True)
+        cls.folder.mkdir(parents=True)
+        cls.keys = {}
+        for name, (seed, _public) in RFC_KEYS.items():
+            private = cls.folder / f"rfc8032_{name}.pem"
+            der = bytes.fromhex("302e020100300506032b657004220420" + seed)
+            private.write_text("-----BEGIN PRIVATE KEY-----\n" + base64.b64encode(der).decode()
+                               + "\n-----END PRIVATE KEY-----\n")
+            public = cls.folder / f"rfc8032_{name}.pub"
+            subprocess.run(["openssl", "pkey", "-in", str(private), "-pubout", "-out", str(public)],
+                           check=True, capture_output=True)
+            cls.keys[name] = (private, public)
+        index, _notes = build_index.build_index(ROOT, 12, "2026-12-26", None)
+        cls.index = cls.folder / "index.json"
+        cls.index.write_bytes(build_index.to_bytes(index))
+        cls.signature = sign_index.sign(cls.index, cls.keys["first"][0])
+        (cls.folder / "index.json.sig").write_bytes(cls.signature)
+
+    def problems(self, signature=None, index=None, key="first"):
+        return sign_index.problems(index or self.index, self.signature if signature is None else signature,
+                                   self.keys[key][1], self.folder)
+
+    def altered(self, **changes):
+        document = json.loads(self.signature)
+        document.update(changes)
+        return json.dumps(document).encode()
+
+    def test_the_key_files_are_the_published_keys(self):
+        for name, (_seed, public) in RFC_KEYS.items():
+            self.assertEqual(sign_index.public_key_of_private(self.keys[name][0]).hex(), public)
+            self.assertEqual(sign_index.public_key_of_file(self.keys[name][1]).hex(), public)
+
+    def test_the_signature_is_the_published_one(self):
+        # RFC 8032's test 2 signs the single byte 0x72. An Ed25519 signature has one value.
+        message = self.folder / "one_byte"
+        message.write_bytes(bytes.fromhex("72"))
+        signature = sign_index.openssl("pkeyutl", "-sign", "-inkey", str(self.keys["second"][0]),
+                                       "-rawin", "-in", str(message))
+        self.assertEqual(signature.hex(),
+                         "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+                         "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00")
+
+    def test_a_signed_index_holds(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_the_file_says_what_it_signs(self):
+        document = json.loads(self.signature)
+        self.assertEqual(sorted(document), ["algorithm", "keyId", "schema", "sequence", "sha256", "signature"])
+        self.assertEqual(document["schema"], "hydrocouple.registry-signature/1")
+        self.assertEqual(document["algorithm"], "ed25519")
+        self.assertEqual(document["keyId"], hashlib.sha256(bytes.fromhex(RFC_KEYS["first"][1])).hexdigest())
+        self.assertEqual(document["sequence"], 12)
+        self.assertEqual(document["sha256"], hashlib.sha256(self.index.read_bytes()).hexdigest())
+        self.assertEqual(len(base64.b64decode(document["signature"])), 64)
+
+    def test_the_same_index_and_key_give_the_same_bytes(self):
+        self.assertEqual(sign_index.sign(self.index, self.keys["first"][0]), self.signature)
+
+    def test_a_changed_index_does_not_hold(self):
+        changed = self.folder / "index_changed.json"
+        changed.write_bytes(self.index.read_bytes().replace(b"HydroCouple", b"HydroCoup1e", 1))
+        self.assertNotEqual(changed.read_bytes(), self.index.read_bytes())
+        found = self.problems(index=changed)
+        self.assertIn("the signature does not hold for this index and key", found)
+        # Also when the file is edited to name the changed bytes.
+        claim = self.altered(sha256=hashlib.sha256(changed.read_bytes()).hexdigest())
+        self.assertEqual(self.problems(signature=claim, index=changed),
+                         ["the signature does not hold for this index and key"])
+
+    def test_another_keys_signature_does_not_hold(self):
+        theirs = sign_index.sign(self.index, self.keys["second"][0])
+        self.assertIn("keyId is not this public key's", self.problems(signature=theirs))
+        # Also when the file is edited to name the expected key.
+        claim = json.loads(theirs)
+        claim["keyId"] = json.loads(self.signature)["keyId"]
+        self.assertEqual(self.problems(signature=json.dumps(claim).encode()),
+                         ["the signature does not hold for this index and key"])
+        self.assertEqual(self.problems(signature=theirs, key="second"), [])
+
+    def test_each_field_is_checked(self):
+        self.assertEqual(self.problems(signature=self.altered(schema="hydrocouple.registry-signature/2")),
+                         ["schema is not hydrocouple.registry-signature/1"])
+        self.assertEqual(self.problems(signature=self.altered(algorithm="rsa")), ["algorithm is not ed25519"])
+        self.assertEqual(self.problems(signature=self.altered(sequence=11)), ["sequence is not this index's"])
+        self.assertEqual(self.problems(signature=self.altered(signature="AAAA")),
+                         ["signature is not 64 bytes in base64"])
+        self.assertEqual(self.problems(signature=self.altered(signature="not base64!")),
+                         ["signature is not 64 bytes in base64"])
+        self.assertEqual(self.problems(signature=b"[]"), ["the signature file is not an object"])
+        self.assertEqual(self.problems(signature=b"signature"), ["the signature file is not JSON"])
+
+    def test_what_is_not_an_index_is_not_signed(self):
+        other = self.folder / "not_an_index.json"
+        other.write_text("[]")
+        with self.assertRaises(sign_index.SigningError):
+            sign_index.sign(other, self.keys["first"][0])
+
+    def test_a_key_of_another_kind_is_refused(self):
+        rsa = self.folder / "rsa.pem"
+        subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048",
+                        "-out", str(rsa)], check=True, capture_output=True)
+        with self.assertRaises(sign_index.SigningError):
+            sign_index.sign(self.index, rsa)
+
+    def test_the_command_signs_and_checks(self):
+        made = self.folder / "by_command.sig"
+        tool = [sys.executable, str(ROOT / "tools" / "sign_index.py")]
+        done = subprocess.run([*tool, "sign", "--index", str(self.index), "--key", str(self.keys["first"][0]),
+                               "--output", str(made)], capture_output=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(made.read_bytes(), self.signature)
+        check = [*tool, "verify", "--index", str(self.index), "--signature", str(made), "--public-key"]
+        self.assertEqual(subprocess.run([*check, str(self.keys["first"][1])], capture_output=True).returncode, 0)
+        self.assertEqual(subprocess.run([*check, str(self.keys["second"][1])], capture_output=True).returncode, 1)
+        named = subprocess.run([*tool, "key-id", "--public-key", str(self.keys["first"][1])], capture_output=True)
+        self.assertEqual(named.stdout.decode().strip(), json.loads(self.signature)["keyId"])
+
+
+class TheHarvestJob(unittest.TestCase):
+    """What the workflow file promises about signing, read as text."""
+
+    def setUp(self):
+        self.text = (ROOT / ".github" / "workflows" / "harvest.yml").read_text()
+
+    def test_the_index_is_signed_before_anything_is_published(self):
+        build = self.text.index("name: Build the index")
+        sign = self.text.index("name: Sign the index")
+        publish = self.text.index("name: Publish to the index branch")
+        pages = self.text.index("actions/upload-pages-artifact")
+        self.assertLess(build, sign)
+        self.assertLess(sign, publish)
+        self.assertLess(sign, pages)
+
+    def test_a_signature_is_published_only_if_it_holds_for_the_public_key(self):
+        step = self.text[self.text.index("name: Sign the index"):self.text.index("name: Publish to the index branch")]
+        self.assertLess(step.index("sign_index.py sign"), step.index("sign_index.py verify"))
+        self.assertIn("--public-key keys/index-signing.pub", step)
+        self.assertIn("secrets.INDEX_SIGNING_KEY", step)
+
+    def test_the_job_runs_on_no_pull_request(self):
+        # A pull request must not reach the signing key.
+        triggers = self.text[self.text.index("\non:"):self.text.index("\npermissions:")]
+        self.assertNotIn("pull_request", triggers)
+
+    def test_the_publish_script_carries_the_signature(self):
+        script = (ROOT / "tools" / "publish_index.sh").read_text()
+        self.assertIn("git add index.json.sig", script)
 
 
 if __name__ == "__main__":

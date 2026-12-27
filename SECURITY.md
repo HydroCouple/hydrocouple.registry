@@ -18,5 +18,6 @@ of this repository. Say which listing or file is affected and how you found it.
   that the code is safe.
 - A **Community** listing was reviewed as a listing. Its code was not checked.
 - Native code from any listing runs with your own rights on your computer.
-- The index is not signed yet. Until it is, check a download against the checksum published
-  in the author's own release as well.
+- The index is published without a signature until its signing key exists
+  ([keys/README.md](keys/README.md)). Until then, check a download against the checksum
+  published in the author's own release as well.
