@@ -1,3 +1,7 @@
 __pycache__/
 build/
 tests/output/
+
+# A private key never belongs here. keys/README.md says where it is kept.
+*.pem
+*.key
