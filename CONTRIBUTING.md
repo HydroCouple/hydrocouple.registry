@@ -5,6 +5,8 @@ licence stay with you.
 
 ## Before you start
 
+- Your component works with the OpenSWMM engine, SWMMVis, HydroCouple or SWMM files.
+  [LISTING_POLICY.md](LISTING_POLICY.md), section 1, says what counts.
 - Your project is in a public GitHub repository. Other hosts are not supported yet.
 - Its latest release has a file named `hydrocouple-component.json` attached. The format is in
   [schema/component-1.schema.json](schema/component-1.schema.json). Every downloadable file
@@ -12,6 +14,7 @@ licence stay with you.
 - If one repository holds several listed components, attach one file for each instead, named
   `<id>.hydrocouple-component.json`. The registry reads that name first and the plain name
   only when the release has no such file.
+- You have the right to share everything the listing points to, including any models and data.
 
 ## Steps
 
@@ -37,11 +40,11 @@ A new release needs no pull request. The registry reads the manifest on your lat
 
 ## Browser tools
 
-A tool that runs in a web browser, WebAssembly included, is a part of kind `web-app`. Give the
-address it opens at as `launch`:
+A tool that runs the OpenSWMM engine in a web browser, or works with SWMM files there, is a part
+of kind `web-app`. Other websites are not listed. Give the address it opens at as `launch`:
 
 ```json
-{ "kind": "web-app", "launch": "https://example.org/rainfall-viewer/" }
+{ "kind": "web-app", "launch": "https://example.org/swmm-results-viewer/" }
 ```
 
 The part needs no downloadable file. If your release also carries the built site, name it under
