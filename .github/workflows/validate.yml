@@ -3,12 +3,28 @@ name: Validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
 
 jobs:
+  # main takes only the weekly release from dev and urgent fixes. See RELEASING.md.
+  target-branch:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check where the change comes from
+        env:
+          SOURCE: ${{ github.head_ref }}
+          SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ "$SAME_REPOSITORY" = true ]; then
+            case "$SOURCE" in dev|urgent/*) exit 0;; esac
+          fi
+          echo "::error::Pull requests go into dev. Select Edit beside the title, then change the base branch from main to dev."
+          exit 1
+
   validate:
     runs-on: ubuntu-latest
     steps:

@@ -17,7 +17,8 @@ of this repository. Say which listing or file is affected and how you found it.
 When a listed version must not be used, for example because its release file was replaced or
 it was found to harm its users, a registry maintainer adds it to
 [`revocations.toml`](revocations.toml) with the date and a one-line reason. The next index
-carries the list under `revoked`.
+carries the list under `revoked`. A revocation does not wait for the weekly release
+([RELEASING.md](RELEASING.md)).
 
 - A program that reads the index stops using a revoked version it has installed and shows the
   reason. It does not install one.
@@ -33,6 +34,5 @@ carries the list under `revoked`.
   that the code is safe.
 - A **Community** listing was reviewed as a listing. Its code was not checked.
 - Native code from any listing runs with your own rights on your computer.
-- The index is published without a signature until its signing key exists
-  ([keys/README.md](keys/README.md)). Until then, check a download against the checksum
-  published in the author's own release as well.
+- The index is signed ([keys/README.md](keys/README.md)). The signature shows that this registry
+  published it. It does not show that a listed component is safe.

@@ -18,25 +18,103 @@ licence stay with you.
 
 ## Steps
 
-1. **Choose an id.** Use a reverse-DNS name you control, such as
-   `org.example.rainfall-ensemble`. The `org.hydrocouple.*` names are reserved for the
-   HydroCouple Foundation.
-2. **Add one file**, `components/<id>.toml` (or `skills/<id>.toml` for a skill or a skill
-   pack):
+**Every pull request goes into the `dev` branch**, never `main`. `main` is what the registry
+publishes, and `dev` is merged into it once a week.
 
-   ```toml
-   id          = "org.example.rainfall-ensemble"
-   repository  = "https://github.com/example/rainfall-ensemble"
-   maintainers = ["@your-handle"]
-   function    = "uncertainty"                # exactly one, from categories.toml
-   domains     = ["hydrology", "forcing"]     # zero or more, from categories.toml
-   keywords    = ["ensemble", "radar"]        # up to 10 short words of your own
-   ```
+### 1. Choose an id
 
-3. **Run the checks**: `python tools/validate.py`.
-4. **Open a pull request.** The same checks run there.
+Use a reverse-DNS name you control, such as `org.example.rainfall-ensemble`. The
+`org.hydrocouple.*` names are reserved for the HydroCouple Foundation.
 
-A new release needs no pull request. The registry reads the manifest on your latest release.
+### 2. Publish a release with a manifest
+
+Save this as `hydrocouple-component.json` and replace every value with your own:
+
+<!-- tests/test_registry.py checks this example. -->
+```json
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.example.rainfall-ensemble",
+  "caption": "Rainfall Ensemble",
+  "description": "One sentence or two on what it does and who it is for.",
+  "version": "1.2.0",
+  "vendor": "Example Lab",
+  "license": "Apache-2.0",
+  "url": "https://github.com/example/rainfall-ensemble",
+  "parts": [
+    {
+      "kind": "content-pack",
+      "artifacts": [
+        {
+          "platform": "any",
+          "url": "https://github.com/example/rainfall-ensemble/releases/download/v1.2.0/rainfall-ensemble.zip",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 1024
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `kind` says how a part attaches. [categories.toml](categories.toml) lists the choices under
+  `[kinds]`.
+- `sha256` and `size` (in bytes) describe the exact file you attach. To get them, run
+  `shasum -a 256 FILE` and `wc -c FILE` on macOS or Linux, or `Get-FileHash FILE` and
+  `(Get-Item FILE).Length` in PowerShell on Windows. Write the checksum in lower case.
+- For a file that is specific to one system, use `"platform": "linux"`, `"macos"` or
+  `"windows"`, and add `"arch": "x86_64"` or `"arm64"`.
+
+Check it, from a copy of this repository:
+
+```
+python tools/validate.py --manifest path/to/hydrocouple-component.json
+```
+
+Then attach the manifest and the files it names to a GitHub release of your repository. It
+must be the release GitHub marks **Latest**, so a pre-release does not count.
+
+### 3. Add your entry
+
+Fork this repository and start a branch from `dev`:
+
+```
+git clone https://github.com/YOUR-NAME/hydrocouple.registry.git
+cd hydrocouple.registry
+git switch -c add-rainfall-ensemble origin/dev
+```
+
+When you fork on GitHub, clear **Copy the `main` branch only**, or your fork has no `dev`.
+
+Add one file, `components/<id>.toml`, or `skills/<id>.toml` for a skill or a skill pack. The
+file name must be the id:
+
+```toml
+id          = "org.example.rainfall-ensemble"
+repository  = "https://github.com/example/rainfall-ensemble"
+maintainers = ["@your-handle"]
+function    = "uncertainty"                # exactly one, from categories.toml
+domains     = ["hydrology", "forcing"]     # zero or more, from categories.toml
+keywords    = ["ensemble", "radar"]        # up to 10 short words of your own
+```
+
+Do not add your manifest here. The registry reads it from your release.
+
+### 4. Check and open the pull request
+
+Run `python tools/validate.py`, commit the file and push your branch. Then open a pull request
+and **set its base branch to `dev`**: GitHub suggests `main`. If you opened it against `main`,
+select **Edit** beside the title and change the base. The same checks run on the pull request.
+
+### 5. After that
+
+1. A maintainer reviews the entry against [LISTING_POLICY.md](LISTING_POLICY.md).
+2. It is merged into `dev`.
+3. It goes live with the next weekly release, prepared on Mondays. [RELEASING.md](RELEASING.md)
+   describes the release.
+
+**Your own new versions need no pull request and do not wait for the weekly release.** The
+registry reads the manifest on your latest release every night.
 
 ## Libraries and packages
 
@@ -120,12 +198,12 @@ maintainers. They are published in the index.
 
 ## Changing or removing a listing
 
-Open a pull request that edits or deletes your file. A maintainer of the listed repository
+Open a pull request into `dev` that edits or deletes your file. A maintainer of the listed repository
 may ask for its removal at any time.
 
 ## Proposing a new function or domain
 
-Open a pull request that adds the term to [categories.toml](categories.toml) and says which
+Open a pull request into `dev` that adds the term to [categories.toml](categories.toml) and says which
 components need it.
 
 ## Licence of your entry
