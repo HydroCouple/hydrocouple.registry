@@ -219,6 +219,35 @@
         },
         "manifest": {
           "$ref": "component-1.schema.json"
+        },
+        "packages": {
+          "type": "array",
+          "description": "The packages the manifest names, as checked at PyPI or npm when this index was built. Absent when they could not be checked.",
+          "items": {
+            "type": "object",
+            "required": [
+              "requirement",
+              "page",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "requirement": {
+                "type": "string"
+              },
+              "page": {
+                "type": "string",
+                "pattern": "^https://[^\\s]+$"
+              },
+              "source": {
+                "enum": [
+                  "confirmed",
+                  "stated"
+                ],
+                "description": "confirmed: PyPI or npm recorded that the listed repository published every file. stated: the package only says so."
+              }
+            }
+          }
         }
       }
     }

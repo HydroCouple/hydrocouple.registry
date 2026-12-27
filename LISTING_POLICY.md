@@ -26,7 +26,9 @@ A listing is accepted when all of these hold:
    - it is built on the OpenSWMM engine, one of its bindings (WebAssembly included) or the
      HydroCouple interfaces;
    - it is data that one of them can use, such as SWMM models or benchmark cases.
-8. **Browser tools.** A `web-app` runs the OpenSWMM engine or a HydroCouple component in the
+8. **Packages.** A package on PyPI or npm is named with its exact version, exists there, and
+   comes from the listed repository.
+9. **Browser tools.** A `web-app` runs the OpenSWMM engine or a HydroCouple component in the
    browser, or opens or writes SWMM model or results files. The author controls the page. The
    page says whether it sends a visitor's files or data to a server.
 
@@ -60,7 +62,8 @@ The registry sets the tier of every listing in `tiers.toml`. Authors cannot set 
 A browser tool's hosted page can change without a release, so it has no checksum and cannot
 be Verified. Files in a release can be.
 
-Test results that a manifest links to are the author's own. They do not change the tier.
+Test results that a manifest links to are the author's own. They do not change the tier. The
+check of a package shows where it comes from and does not change the tier either.
 
 ### 3.1 The Verified tier
 

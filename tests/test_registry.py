@@ -19,6 +19,7 @@ OUTPUT = ROOT / "tests" / "output"
 sys.path.insert(0, str(ROOT / "tools"))
 
 import build_index  # noqa: E402
+import packages  # noqa: E402
 import registry  # noqa: E402
 import sign_index  # noqa: E402
 
@@ -141,6 +142,10 @@ class EntriesThatMustBeRefused(unittest.TestCase):
 
     def test_bad_keyword(self):
         self.refused("bad_keyword", "keywords must be", {**GOOD_ENTRY, "keywords": ["Two Words"]})
+
+    def test_keyword_cannot_claim_a_tier(self):
+        for keyword in ("verified", "epa-approved", "built-in"):
+            self.refused(f"keyword_{keyword}", "claims a standing", {**GOOD_ENTRY, "keywords": [keyword]})
 
     def test_same_id_in_both_folders(self):
         self.refused("duplicate", "already registered",
@@ -312,6 +317,96 @@ class Harvest(unittest.TestCase):
         index, notes = self.build("harvest_offline", None)
         self.assertEqual(index["components"], [])
         self.assertIn("offline", notes[0])
+
+
+REPOSITORY = "https://github.com/example/rain"
+
+
+def library(requirement: str, method: str = "pip") -> dict:
+    return {**GOOD_MANIFEST, "parts": [{"kind": "library", "install": {"method": method, "requirement": requirement}}]}
+
+
+def pypi(builders, links=None, yanked=False):
+    """Answers like PyPI's for rain 1.2.0, with one file for each builder (None: no record)."""
+    def read(url):
+        if url.endswith("/pypi/rain/1.2.0/json"):
+            return {"info": {"project_urls": links}, "urls": [{"filename": f"rain-{i}.whl", "yanked": yanked}
+                                                              for i in range(len(builders))]}
+        for i, builder in enumerate(builders):
+            if url.endswith(f"/rain-{i}.whl/provenance") and builder:
+                return {"attestation_bundles": [{"publisher": {"kind": "GitHub", "repository": builder}}]}
+        return None
+    return read
+
+
+def npm(source, builder=None, **release):
+    def read(url):
+        if "/attestations/" not in url:
+            return {"repository": {"url": source}, **release} if url.endswith("/@example%2Frain/1.2.0") else None
+        if not builder:
+            return None
+        statement = {"predicate": {"buildDefinition": {"externalParameters": {"workflow": {"repository": builder}}}}}
+        payload = base64.b64encode(json.dumps(statement).encode()).decode()
+        return {"attestations": [{"predicateType": "https://slsa.dev/provenance/v1",
+                                  "bundle": {"dsseEnvelope": {"payload": payload}}}]}
+    return read
+
+
+class Packages(unittest.TestCase):
+    def outcome(self, read, manifest=None):
+        found, problems = packages.check_packages(manifest or library("rain==1.2.0"), REPOSITORY, read)
+        return [f["source"] for f in found] or problems[0]
+
+    def test_pypi(self):
+        links = {"Source": REPOSITORY + "/"}
+        self.assertEqual(self.outcome(pypi(["Example/Rain", "example/rain"])), ["confirmed"])
+        self.assertEqual(self.outcome(pypi(["example/rain", None], links)), ["stated"])
+        self.assertIn("not published from", self.outcome(pypi(["example/rain", "other/rain"], links)))
+        self.assertIn("does not name", self.outcome(pypi([None], {"Source": REPOSITORY + "-fork"})))
+        self.assertIn("does not name", self.outcome(pypi([None])))
+        self.assertIn("yanked", self.outcome(pypi(["example/rain"], links, yanked=True)))
+        self.assertIn("no such version", self.outcome(pypi(["example/rain"]), library("rain==9.9.9")))
+
+    def test_npm(self):
+        manifest = library("@example/rain@1.2.0", "npm")
+        source = "git+https://github.com/Example/rain.git"
+        self.assertEqual(self.outcome(npm(source, REPOSITORY), manifest), ["confirmed"])
+        self.assertEqual(self.outcome(npm(source), manifest), ["stated"])
+        self.assertIn("not published from", self.outcome(npm(source, "https://github.com/other/rain"), manifest))
+        self.assertIn("does not name", self.outcome(npm("https://github.com/other/rain"), manifest))
+        self.assertIn("deprecated", self.outcome(npm(source, deprecated="use another"), manifest))
+
+    def test_a_library_names_one_exact_version(self):
+        schema_ok = lambda m: registry.manifest_problems(ROOT, m, m["id"], "components")  # noqa: E731
+        self.assertEqual(schema_ok(library("rain==1.2.0")), [])
+        self.assertEqual(schema_ok(library("@example/rain@1.2.0", "npm")), [])
+        for bad, method in (("rain", "pip"), ("rain>=1.2", "pip"), ("rain==1.*", "pip"),
+                            ("@example/rain@latest", "npm"), ("../rain@1.2.0", "npm")):
+            self.assertTrue(any("one exact version" in p for p in schema_ok(library(bad, method))), bad)
+        self.assertTrue(any("needs 'install' or 'artifacts'" in p
+                            for p in schema_ok({**GOOD_MANIFEST, "parts": [{"kind": "library"}]})))
+
+    def build(self, case, read):
+        root = make_registry(case, {"components/org.example.rain.toml": toml_text(GOOD_ENTRY)})
+        index, notes = build_index.build_index(root, 3, "2026-12-27", lambda r, i: library("rain==1.2.0"), read)
+        (root / "index.json").write_bytes(build_index.to_bytes(index))
+        return index["components"], notes
+
+    def test_index_carries_the_result(self):
+        listed, notes = self.build("package_confirmed", pypi(["example/rain"]))
+        self.assertEqual((listed[0]["packages"][0]["source"], notes), ("confirmed", []))
+
+    def test_package_of_another_project_is_left_out(self):
+        listed, notes = self.build("package_other", pypi(["other/rain"]))
+        self.assertEqual(listed, [])
+        self.assertIn("not published from", notes[0])
+
+    def test_unreachable_server_keeps_the_listing_without_a_result(self):
+        def read(url):
+            raise OSError("timed out")
+        listed, notes = self.build("package_unreachable", read)
+        self.assertNotIn("packages", listed[0])
+        self.assertIn("could not be checked", notes[0])
 
 
 def revocation(**changes) -> str:
