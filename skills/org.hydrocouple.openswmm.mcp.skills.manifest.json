@@ -1,0 +1,131 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.openswmm.mcp.skills",
+  "caption": "OpenSWMM MCP skills",
+  "description": "The assistant skills that ship with the OpenSWMM MCP server: step-by-step instructions an AI assistant follows with the server's tools for capacity assessment, calibration, operational optimization, scenario management, verified narratives and model provenance. They are part of the openswmm.mcp package, so there is nothing to install.",
+  "version": "0.2.0.dev0",
+  "vendor": "HydroCouple",
+  "license": "Apache-2.0",
+  "parts": [
+    {
+      "kind": "agent-skill",
+      "skill": "calibrate-model",
+      "requires": {
+        "openswmmMcp": "==0.2.0.dev0",
+        "toolsets": [
+          "gym",
+          "platform"
+        ],
+        "tools": [
+          "compare",
+          "get",
+          "gym_config",
+          "gym_describe",
+          "gym_job",
+          "gym_score",
+          "open_model",
+          "platform_finding",
+          "platform_model",
+          "platform_study",
+          "report",
+          "run",
+          "save"
+        ]
+      }
+    },
+    {
+      "kind": "agent-skill",
+      "skill": "capacity-assessment",
+      "requires": {
+        "openswmmMcp": "==0.2.0.dev0",
+        "toolsets": [],
+        "tools": [
+          "describe",
+          "export",
+          "find",
+          "get",
+          "inspect",
+          "open_model",
+          "report",
+          "run",
+          "session",
+          "timeseries"
+        ]
+      }
+    },
+    {
+      "kind": "agent-skill",
+      "skill": "model-provenance",
+      "requires": {
+        "openswmmMcp": "==0.2.0.dev0",
+        "toolsets": [
+          "ledger"
+        ],
+        "tools": [
+          "locate",
+          "sources"
+        ]
+      }
+    },
+    {
+      "kind": "agent-skill",
+      "skill": "operational-optimization",
+      "requires": {
+        "openswmmMcp": "==0.2.0.dev0",
+        "toolsets": [
+          "gym",
+          "platform"
+        ],
+        "tools": [
+          "call",
+          "find",
+          "get",
+          "gym_config",
+          "gym_describe",
+          "gym_job",
+          "gym_score",
+          "open_model",
+          "platform_finding",
+          "platform_model",
+          "platform_study",
+          "run",
+          "save",
+          "set"
+        ]
+      }
+    },
+    {
+      "kind": "agent-skill",
+      "skill": "scenario-management",
+      "requires": {
+        "openswmmMcp": "==0.2.0.dev0",
+        "toolsets": [],
+        "tools": [
+          "compare",
+          "edit",
+          "export",
+          "open_model",
+          "save",
+          "scenario",
+          "set"
+        ]
+      }
+    },
+    {
+      "kind": "agent-skill",
+      "skill": "verified-narrative",
+      "requires": {
+        "openswmmMcp": "==0.2.0.dev0",
+        "toolsets": [
+          "ledger"
+        ],
+        "tools": [
+          "open_model",
+          "run",
+          "session",
+          "tally"
+        ]
+      }
+    }
+  ]
+}

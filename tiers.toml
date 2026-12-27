@@ -10,3 +10,5 @@
 "org.hydrocouple.openswmm.builtin.state_io" = "built-in"
 "org.hydrocouple.openswmm.plugins.geopackage" = "built-in"
 "org.hydrocouple.openswmm.plugins.hdf5" = "built-in"
+# Shipped inside the OpenSWMM MCP server. Nothing to install.
+"org.hydrocouple.openswmm.mcp.skills" = "built-in"

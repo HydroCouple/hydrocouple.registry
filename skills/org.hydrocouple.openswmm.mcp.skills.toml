@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.openswmm.mcp.skills"
+repository  = "https://github.com/HydroCouple/openswmm.mcp"
+maintainers = ["@HydroCouple"]
+function    = "analysis"
+domains     = []
+keywords    = ["assistant", "skills", "calibration", "scenarios", "provenance"]

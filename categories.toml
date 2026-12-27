@@ -46,7 +46,7 @@ forcing              = { label = "Forcing",              description = "Rainfall
 
 # Tier: how far a listing has been checked. Set by the registry, never by an author.
 [tiers]
-built-in  = { label = "Built in",  description = "Part of the engine or SWMMVis. Nothing to install." }
+built-in  = { label = "Built in",  description = "Part of the engine, SWMMVis or the OpenSWMM MCP server. Nothing to install." }
 bundled   = { label = "Bundled",   description = "First-party, shipped with the installers." }
 verified  = { label = "Verified",  description = "Third-party, checked against a named release." }
 community = { label = "Community", description = "Third-party, listed. The listing was reviewed; the code was not." }
