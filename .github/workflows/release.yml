@@ -1,0 +1,90 @@
+name: Release
+
+# RELEASING.md describes the process.
+# Every Monday: propose merging dev into main, if dev has anything new.
+# Every push to main: tag it with the day's version and publish release notes.
+on:
+  schedule:
+    - cron: "23 13 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.repository == 'HydroCouple/hydrocouple.registry' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # v6 or later: earlier versions cannot check out a SHA-256 repository such as this one.
+      - uses: actions/checkout@v6
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Look for changes on dev
+        id: changes
+        run: |
+          if git diff --quiet origin/main...HEAD; then
+            echo "::notice::dev has nothing that main lacks, so there is no release this week."
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check dev
+        if: steps.changes.outputs.found
+        run: |
+          python tools/validate.py
+          python -m unittest discover -s tests
+      - name: Open or update the release pull request
+        if: steps.changes.outputs.found
+        run: |
+          title="Registry release $(date -u +%Y.%m.%d)"
+          python tools/release.py notes --from "$(git merge-base origin/main HEAD)" --to HEAD > "$RUNNER_TEMP/notes.md"
+          printf '\nMerge with **Create a merge commit**. RELEASING.md has the steps.\n' >> "$RUNNER_TEMP/notes.md"
+          open="$(gh pr list --base main --head dev --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --title "$title" --body-file "$RUNNER_TEMP/notes.md"
+          else
+            gh pr create --base main --head dev --title "$title" --body-file "$RUNNER_TEMP/notes.md"
+          fi
+
+  publish:
+    if: github.repository == 'HydroCouple/hydrocouple.registry' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/validate.py
+      - name: Tag and describe the release
+        run: |
+          previous="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+          python tools/release.py notes --from "$previous" --to HEAD > "$RUNNER_TEMP/notes.md"
+          # When this job is run again for the same commit, keep the version it already has.
+          version="$(git tag --points-at HEAD | head -n 1)"
+          if [ -z "$version" ]; then
+            version="$(python tools/release.py version --date "$(date -u +%F)")"
+            git tag "$version"
+            git push origin "refs/tags/$version"
+          fi
+          gh release create "$version" --verify-tag --title "Registry $version" --notes-file "$RUNNER_TEMP/notes.md"

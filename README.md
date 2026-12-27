@@ -60,8 +60,20 @@ tests/                      tests for the tools
 
 ## List a component or a skill
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the steps and
-[LISTING_POLICY.md](LISTING_POLICY.md) for what is accepted.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the steps, with a complete example.
+[LISTING_POLICY.md](LISTING_POLICY.md) says what is accepted. Pull requests go into the `dev`
+branch.
+
+## Branches and releases
+
+| Branch | Holds |
+|---|---|
+| `dev` | Accepted changes waiting for the next release. Every pull request goes here |
+| `main` | What is published |
+| `index` | The published index. Written by a job; do not edit it |
+
+`dev` is merged into `main` once a week, and the release is named by its date, such as
+`2026.12.28`. [RELEASING.md](RELEASING.md) has the details.
 
 ## Run the checks
 

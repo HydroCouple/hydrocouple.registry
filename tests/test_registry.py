@@ -7,6 +7,7 @@ Every file a test writes goes under tests/output/, where it can be read afterwar
 import base64
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_index  # noqa: E402
 import packages  # noqa: E402
 import registry  # noqa: E402
+import release  # noqa: E402
 import sign_index  # noqa: E402
 
 GOOD_ENTRY = {
@@ -633,6 +635,76 @@ def openssl_signs_ed25519() -> bool:
 
 
 @unittest.skipUnless(openssl_signs_ed25519(), "needs an openssl program that signs Ed25519")
+class TheGuide(unittest.TestCase):
+    """The example in CONTRIBUTING.md is one an author can copy."""
+
+    def test_the_example_entry_and_manifest_pass_together(self):
+        text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        manifest = json.loads(re.search(r"```json\n(\{\n  \"schema\".*?)```", text, re.S)[1])
+        entry = re.search(r"```toml\n(.*?)```", text, re.S)[1]
+        root = make_registry("guide", {f"components/{manifest['id']}.toml": entry})
+        entries, problems = registry.check(root)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(registry.manifest_problems(root, manifest, manifest["id"], "components"), [])
+
+    def test_an_author_can_check_a_manifest(self):
+        folder = OUTPUT / "manifest_check"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, manifest, code in (("good", GOOD_MANIFEST, 0),
+                                     ("bad", {**GOOD_MANIFEST, "version": "v1"}, 1),
+                                     ("list", [], 1)):
+            path = folder / f"{name}.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            run = subprocess.run([sys.executable, str(ROOT / "tools/validate.py"), "--manifest",
+                                  str(path)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, code, run.stdout + run.stderr)
+
+
+class Releases(unittest.TestCase):
+    def test_versions(self):
+        self.assertEqual(release.next_version("2026-12-28", []), "2026.12.28")
+        self.assertEqual(release.next_version("2027-01-04", ["2026.12.28"]), "2027.01.04")
+        self.assertEqual(release.next_version("2026-12-28", ["2026.12.28", "2026.12.28.1"]),
+                         "2026.12.28.2")
+
+    def test_notes(self):
+        other = {**GOOD_ENTRY, "id": "org.example.other"}
+        gone = {**GOOD_ENTRY, "id": "org.example.gone"}
+        root = make_registry("release_notes", {
+            "components/org.example.rain.toml": toml_text(GOOD_ENTRY),
+            "components/org.example.gone.toml": toml_text(gone)})
+
+        def commit():
+            release.git("add", "-A", root=root)
+            release.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                        "-c", "commit.gpgsign=false", "commit", "-qm", "step", root=root)
+            return release.git("rev-parse", "HEAD", root=root).strip()
+
+        release.git("init", "-q", root=root)
+        first = commit()
+        (root / "components/org.example.gone.toml").unlink()
+        (root / "components/org.example.rain.toml").write_text(
+            toml_text({**GOOD_ENTRY, "keywords": []}), encoding="utf-8")
+        (root / "components/org.example.other.toml").write_text(toml_text(other), encoding="utf-8")
+        (root / "tiers.toml").write_text('[tiers]\n"org.example.rain" = "bundled"\n',
+                                         encoding="utf-8")
+        (root / "revocations.toml").write_text(
+            '[[revoked]]\nid = "org.example.gone"\nversion = "1.0.0"\ndate = "2026-12-28"\n'
+            'reason = "The file was replaced."\n', encoding="utf-8")
+        second = commit()
+        text = release.notes(first, second, root)
+        for part in ("## Revoked versions\n\n- `org.example.gone` 1.0.0: The file was replaced.",
+                     "## New listings\n\n- `org.example.other`\n",
+                     "## Changed listings\n\n- `org.example.rain`\n",
+                     "## Removed listings\n\n- `org.example.gone`\n",
+                     "`org.example.rain`: community to bundled"):
+            self.assertIn(part, text)
+        self.assertIn("No listing, rule or tool changed.", release.notes(second, second, root))
+        everything = release.notes(None, first, root)
+        self.assertIn("## New listings\n\n- `org.example.gone`\n- `org.example.rain`\n", everything)
+
+
 class SigningTheIndex(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
