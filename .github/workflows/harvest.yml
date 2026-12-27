@@ -1,8 +1,8 @@
 name: Harvest and publish the index
 
-# Reads each listed component's release manifest, builds index.json and puts it
-# on the `index` branch, which holds that one file and nothing else. The same file
-# is then served at https://registry.hydrocouple.org/index.json.
+# Reads each listed component's release manifest, builds index.json, signs it and
+# puts both files on the `index` branch, which holds nothing else. The same files
+# are then served at https://registry.hydrocouple.org/index.json and index.json.sig.
 on:
   push:
     branches: [main]
@@ -30,6 +30,23 @@ jobs:
       - name: Build the index
         run: |
           python tools/build_index.py --sequence "$(date -u +%s)" --generated "$(date -u +%F)" --output site/index.json
+      # The private key is the repository secret INDEX_SIGNING_KEY; keys/README.md says how
+      # it is made and kept. A signature is published only if it holds for the public key
+      # in keys/, and a failure here publishes nothing, so readers keep yesterday's index.
+      - name: Sign the index
+        env:
+          INDEX_SIGNING_KEY: ${{ secrets.INDEX_SIGNING_KEY }}
+        run: |
+          if [ -z "$INDEX_SIGNING_KEY" ]; then
+            echo "::notice::No signing key is set, so the index is published without a signature."
+            exit 0
+          fi
+          umask 077
+          key="$RUNNER_TEMP/index-signing.pem"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$INDEX_SIGNING_KEY" > "$key"
+          python tools/sign_index.py sign --index site/index.json --key "$key" --output site/index.json.sig
+          python tools/sign_index.py verify --index site/index.json --signature site/index.json.sig --public-key keys/index-signing.pub
       - name: Publish to the index branch
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -36,7 +36,8 @@ Every listing carries a tier. The registry sets it; an author cannot.
 This registry is new. As of December 2026:
 
 - Listed: the six file-format plugins that are built into the OpenSWMM engine.
-- The index is not signed yet, and SWMMVis does not install from it yet.
+- The index is published without a signature until its signing key exists
+  ([keys/README.md](keys/README.md)). SWMMVis does not install from it yet.
 - No component is Verified. The checks for that tier are not published yet.
 - First-party entries keep their manifest in this repository
   (`components/<id>.manifest.json`) until their builds write one. Third-party entries may not.
@@ -49,7 +50,9 @@ skills/<id>.toml            one file per skill or skill pack; same rules
 categories.toml             the lists an entry chooses from: kinds, functions, domains, tiers
 tiers.toml                  the tier of each listing; changed by maintainers only
 schema/                     JSON Schemas for the release manifest and the index
-tools/                      the validator and the index builder (Python standard library only)
+keys/                       how the index is signed, and the public key once it exists
+tools/                      the validator, the index builder and the signing tool (Python
+                            standard library only; signing also needs OpenSSL 3)
 tests/                      tests for the tools
 ```
 
