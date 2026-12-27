@@ -45,6 +45,11 @@ The registry sets the tier of every listing in `tiers.toml`. Authors cannot set 
 - **Verified** belongs to one checked version of a component, named by the SHA-256 checksums
   of its release files. A later version is Community until it is checked.
 
+A browser tool's hosted page can change without a release, so it has no checksum and cannot
+be Verified. Files in a release can be.
+
+Test results that a manifest links to are the author's own. They do not change the tier.
+
 ### 3.1 The Verified tier
 
 - **Who decides.** The Executive Director of the HydroCouple Foundation decides whether a

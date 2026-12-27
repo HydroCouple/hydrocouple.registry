@@ -55,6 +55,16 @@
     "citation": {
       "$ref": "#/$defs/httpsUrl"
     },
+    "testResults": {
+      "type": "array",
+      "description": "The author's own results for this version. The registry does not check them.",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/testResult"
+      }
+    },
     "parts": {
       "type": "array",
       "minItems": 1,
@@ -96,8 +106,13 @@
             "python-extension",
             "agent-skill",
             "environment",
-            "content-pack"
+            "content-pack",
+            "web-app"
           ]
+        },
+        "launch": {
+          "$ref": "#/$defs/httpsUrl",
+          "description": "Where a web-app opens. A web-app needs it; no other kind has it."
         },
         "capabilities": {
           "$ref": "#/$defs/names"
@@ -177,6 +192,25 @@
               "$ref": "#/$defs/names"
             }
           }
+        }
+      }
+    },
+    "testResult": {
+      "type": "object",
+      "required": [
+        "url",
+        "testedWith"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "testedWith": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "The program and version the results came from, such as EPA SWMM 5.2.4."
         }
       }
     },

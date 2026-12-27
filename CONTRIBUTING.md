@@ -35,6 +35,33 @@ licence stay with you.
 
 A new release needs no pull request. The registry reads the manifest on your latest release.
 
+## Browser tools
+
+A tool that runs in a web browser, WebAssembly included, is a part of kind `web-app`. Give the
+address it opens at as `launch`:
+
+```json
+{ "kind": "web-app", "launch": "https://example.org/rainfall-viewer/" }
+```
+
+The part needs no downloadable file. If your release also carries the built site, name it under
+`artifacts` with `"platform": "any"`.
+
+## Test results
+
+A manifest may link to your test results for the version it describes. Say which program and
+version they came from:
+
+```json
+"testResults": [
+  { "url": "https://github.com/example/swmm-benchmarks/blob/v1.0.0/RESULTS.md",
+    "testedWith": "EPA SWMM 5.2.4" }
+]
+```
+
+Link to a page that stays as it was for that version, such as one at a release tag. The registry
+does not check the results, and they do not change your tier.
+
 ## What you cannot set
 
 The tier. A new third-party listing is Community. Do not put `tier` in your entry or your

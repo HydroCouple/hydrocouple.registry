@@ -221,6 +221,31 @@ class Manifests(unittest.TestCase):
         _, problems = self.first_party("manifest_http", manifest)
         self.assertTrue(any(".url" in p for p in problems), problems)
 
+    def problems_with(self, case, **changes):
+        return self.first_party(case, {**GOOD_MANIFEST, "id": "org.hydrocouple.demo", **changes})[1]
+
+    def test_web_app_names_where_it_opens(self):
+        page = "https://example.org/viewer/"
+        self.assertEqual(self.problems_with("web_app", parts=[{"kind": "web-app", "launch": page}]), [])
+        problems = self.problems_with("web_app_no_launch", parts=[{"kind": "web-app"}])
+        self.assertTrue(any("needs 'launch'" in p for p in problems), problems)
+        problems = self.problems_with("web_app_http", parts=[{"kind": "web-app", "launch": "http://x.example/"}])
+        self.assertTrue(any(".launch" in p for p in problems), problems)
+        problems = self.problems_with("launch_elsewhere", parts=[{"kind": "content-pack", "launch": page}])
+        self.assertTrue(any("only a web-app" in p for p in problems), problems)
+
+    def test_benchmark_pack_links_its_results(self):
+        result = {"url": "https://github.com/example/rain/blob/v1.2.0/RESULTS.md", "testedWith": "EPA SWMM 5.2.4"}
+        pack = [{"kind": "content-pack", "artifacts": [{**GOOD_MANIFEST["parts"][0]["artifacts"][0],
+                                                        "platform": "any"}]}]
+        self.assertEqual(self.problems_with("results", parts=pack, testResults=[result]), [])
+        for case, bad, expected in (
+                ("results_no_program", {"url": result["url"]}, "missing 'testedWith'"),
+                ("results_http", {**result, "url": "http://x.example/r"}, ".url"),
+                ("results_verdict", {**result, "passed": True}, "'passed' is not allowed")):
+            problems = self.problems_with(case, testResults=[bad])
+            self.assertTrue(any(expected in p for p in problems), problems)
+
     def test_unknown_kind(self):
         manifest = {**GOOD_MANIFEST, "id": "org.hydrocouple.demo", "parts": [{"kind": "driver"}]}
         _, problems = self.first_party("manifest_bad_kind", manifest)
@@ -255,6 +280,13 @@ class Harvest(unittest.TestCase):
         self.assertEqual(notes, [])
         self.assertEqual([(c["id"], c["tier"]) for c in index["components"]],
                          [("org.example.rain", "community")])
+
+    def test_browser_tool_with_results_reaches_the_index(self):
+        manifest = {**GOOD_MANIFEST, "parts": [{"kind": "web-app", "launch": "https://example.org/viewer/"}],
+                    "testResults": [{"url": "https://example.org/r/1.2.0", "testedWith": "EPA SWMM 5.2.4"}]}
+        index, notes = self.build("harvest_web_app", lambda repository, ident: manifest)
+        self.assertEqual(notes, [])
+        self.assertEqual(index["components"][0]["manifest"], manifest)
 
     def test_release_manifest_for_another_id_is_left_out(self):
         index, notes = self.build("harvest_other_id",
