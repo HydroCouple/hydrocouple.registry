@@ -6,12 +6,11 @@ signature holds, so a catalogue that was changed on the way, or served by someon
 the same address, is refused.
 
 - **Algorithm:** Ed25519. The signature covers the exact bytes of `index.json`.
-- **Public key:** `keys/index-signing.pub` in this folder, once the key exists.
+- **Public key:** `keys/index-signing.pub` in this folder.
 - **Private key:** the repository secret `INDEX_SIGNING_KEY`, and a copy its holder keeps
   offline. It is never committed, pasted into an issue or a chat, or handed to a tool other
   than `openssl` and `gh`.
-- **Until the key exists** the index is published without a signature, and SWMMVis lists
-  the catalogue but installs nothing from it.
+- **Without a valid signature** SWMMVis installs nothing from the catalogue.
 
 ## Making the key (once, by the key holder)
 
