@@ -1,6 +1,6 @@
 # Listing policy
 
-**Status: draft.** Not yet adopted.
+**Status: interim.** In effect from December 26, 2026, until counsel has reviewed it.
 
 A listing says that a component exists and where to find it. It is not an endorsement.
 
@@ -15,7 +15,8 @@ A listing is accepted when all of these hold:
 3. **Manifest.** The latest release of that repository carries a valid
    `hydrocouple-component.json`, or `<id>.hydrocouple-component.json`, whose id is the
    entry's id.
-4. **Licence.** The manifest states the licence, and it is the licence in the repository.
+4. **Licence.** The manifest states the licence, and it is the licence in the repository. A
+   component does not have to be open source. The listing shows its licence either way.
 5. **Categories.** The function and domains come from `categories.toml`.
 6. **No binaries here.** Every downloadable file is an asset of the author's own release,
    named with its SHA-256 checksum and size.
@@ -41,15 +42,30 @@ The registry sets the tier of every listing in `tiers.toml`. Authors cannot set 
 - **Built in** and **Bundled** are for first-party software.
 - **Community** is the tier of every new third-party listing. The listing was reviewed under
   section 1. The code was not.
-- **Verified** will belong to one checked version of a component. Its checks are not
-  published yet, and no listing is Verified until they are.
+- **Verified** belongs to one checked version of a component, named by the SHA-256 checksums
+  of its release files. A later version is Community until it is checked.
+
+### 3.1 The Verified tier
+
+- **Who decides.** The Executive Director of the HydroCouple Foundation decides whether a
+  version is Verified, against the verification standard that the Foundation's Chief Scientist
+  publishes.
+- **Closed source.** A closed-source component can be Verified. Its checks then rest on what
+  it does, because its source cannot be read, and the listing says so.
+- **Python.** A Python extension can be Verified only when its own package and every
+  dependency are pinned by checksum.
+- **Not yet.** The verification standard is not published, and no listing is Verified until
+  it is.
 
 ## 4. Reviewers
 
 A reviewer with a competing interest in a listing does not review it.
 
-## 5. Not yet decided
+## 5. Terms for an entry
 
-- Whether a closed-source or commercial component may be listed, and at which tiers.
-- The checks for the Verified tier, and who performs them.
-- Contributor terms for entries beyond this repository's licence.
+An entry is published under this repository's licence, Apache-2.0. Nothing else is asked of
+the person who adds it. The component itself stays under its author's licence.
+
+## 6. Not yet decided
+
+- The verification standard for the Verified tier.
