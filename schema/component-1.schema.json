@@ -107,6 +107,7 @@
             "agent-skill",
             "environment",
             "content-pack",
+            "library",
             "web-app"
           ]
         },
@@ -161,10 +162,12 @@
           "properties": {
             "method": {
               "enum": [
-                "pip"
+                "pip",
+                "npm"
               ]
             },
             "requirement": {
+              "description": "The package and its exact version: name==version for pip, name@version for npm.",
               "type": "string",
               "minLength": 1,
               "maxLength": 256

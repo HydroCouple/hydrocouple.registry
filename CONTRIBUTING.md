@@ -38,6 +38,35 @@ licence stay with you.
 
 A new release needs no pull request. The registry reads the manifest on your latest release.
 
+## Libraries and packages
+
+A package that other programs build on, such as Python or WebAssembly bindings, is a part of kind
+`library`. Point to it where it is published, with its exact version:
+
+```json
+{ "kind": "library", "install": { "method": "pip", "requirement": "rainfall-ensemble==1.2.0" } }
+{ "kind": "library", "install": { "method": "npm", "requirement": "@example/rainfall@1.2.0" } }
+```
+
+For wheels that are not on PyPI, attach them to your release and name them under `artifacts`.
+
+Each time the index is built, the registry asks PyPI or npm about the package:
+
+| Result | Meaning |
+|---|---|
+| Confirmed | PyPI or npm recorded that your listed repository built and published every file |
+| Stated | The package only says that it comes from your listed repository |
+| Left out | The version does not exist, was withdrawn, or belongs to another repository |
+
+To get Confirmed, publish from a GitHub workflow with trusted publishing on PyPI or
+`npm publish --provenance` on npm. Check your manifest before you release:
+
+```
+python tools/packages.py hydrocouple-component.json https://github.com/example/rainfall-ensemble
+```
+
+This shows where a package comes from, not what it does. It does not make a listing Verified.
+
 ## Browser tools
 
 A tool that runs the OpenSWMM engine in a web browser, or works with SWMM files there, is a part
@@ -64,6 +93,20 @@ version they came from:
 
 Link to a page that stays as it was for that version, such as one at a release tag. The registry
 does not check the results, and they do not change your tier.
+
+## Tags
+
+The website shows these as tags that visitors can filter by:
+
+| Tag | Set by | Where |
+|---|---|---|
+| Tier, such as Verified | The registry | `tiers.toml` |
+| Type, such as Content pack | You | `kind` of each part in your manifest |
+| Function | You, from the list | `function` in your entry |
+| Domain | You, from the list | `domains` in your entry |
+| Keyword | You, in your own words | `keywords` in your entry |
+
+A keyword may not claim a standing, such as `verified`, `official` or `approved`.
 
 ## What you cannot set
 

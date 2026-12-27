@@ -10,6 +10,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import packages
+
 ENTRY_DIRS = ("components", "skills")
 ENTRY_KEYS = ("id", "repository", "maintainers", "function", "domains", "keywords")
 RESERVED_PREFIX = "org.hydrocouple."
@@ -24,6 +26,9 @@ REPOSITORY_RE = re.compile(r"^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za
 HANDLE_RE = re.compile(r"^@[A-Za-z0-9][A-Za-z0-9-]*(/[A-Za-z0-9._-]+)?$")
 KEYWORD_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 VERSION_RE = re.compile(r"^[0-9][A-Za-z0-9.+-]*$")
+# Words a keyword may not contain: they claim a check or a standing that only the registry gives.
+CLAIM_WORDS = {"approved", "bundled", "certified", "endorsed", "official", "recommended", "trusted",
+               "verified"}
 REVOCATION_KEYS = ("id", "version", "date", "reason")
 
 # ---------------------------------------------------------------------------
@@ -125,6 +130,12 @@ def manifest_problems(root: Path, manifest, entry_id: str, entry_dir: str) -> li
             out.append(f"$.parts[{i}]: a web-app needs 'launch', the address it opens at")
         elif part["kind"] != "web-app" and "launch" in part:
             out.append(f"$.parts[{i}]: only a web-app has 'launch'")
+        install = part.get("install")
+        if install and not packages.split_requirement(install["method"], install["requirement"]):
+            out.append(f"$.parts[{i}].install: name one exact version, such as name==1.2.0 for pip "
+                       "or name@1.2.0 for npm")
+        if part["kind"] == "library" and not install and not part.get("artifacts"):
+            out.append(f"$.parts[{i}]: a library needs 'install' or 'artifacts'")
     return out
 
 
@@ -168,6 +179,10 @@ def _entry_problems(entry: dict, stem: str, categories: dict) -> list[str]:
     if (not isinstance(keywords, list) or len(keywords) > 10
             or not all(isinstance(k, str) and KEYWORD_RE.match(k) for k in keywords)):
         out.append("keywords must be at most 10 short lower-case words (a-z, 0-9, hyphen)")
+    else:
+        for keyword in keywords:
+            if keyword == "built-in" or CLAIM_WORDS & set(keyword.split("-")):
+                out.append(f"keyword {keyword!r} claims a standing; only the registry sets that")
     return out
 
 

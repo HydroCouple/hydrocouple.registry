@@ -19,6 +19,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import packages
 import registry
 
 MANIFEST_ASSET = "hydrocouple-component.json"
@@ -53,8 +54,12 @@ def fetch_release_manifest(repository: str, ident: str, read=read_url):
     return json.loads(data)
 
 
-def build_index(root: Path, sequence: int, generated: str, fetch=None):
-    """Return (index, notes). `fetch` reads a release manifest; None means offline."""
+def build_index(root: Path, sequence: int, generated: str, fetch=None, read_package=None):
+    """Return (index, notes).
+
+    `fetch` reads a release manifest and `read_package` a page of PyPI or npm; None means
+    offline. A listing whose package is missing or belongs to another repository is left out.
+    """
     entries, problems = registry.check(root)
     if problems:
         raise SystemExit("the registry has problems; run tools/validate.py")
@@ -82,8 +87,19 @@ def build_index(root: Path, sequence: int, generated: str, fetch=None):
                 notes.append(f"{entry['id']}: left out, its latest release "
                              f"{manifest['version']} is revoked")
                 continue
-        components.append({**{key: entry[key] for key in registry.ENTRY_KEYS},
-                           "tier": item["tier"], "manifest": manifest})
+        component = {**{key: entry[key] for key in registry.ENTRY_KEYS},
+                     "tier": item["tier"], "manifest": manifest}
+        if read_package and any("install" in part for part in manifest["parts"]):
+            try:
+                found, wrong = packages.check_packages(manifest, entry["repository"], read_package)
+            except (OSError, ValueError) as err:
+                notes.append(f"{entry['id']}: its packages could not be checked ({err})")
+            else:
+                if wrong:
+                    notes.append(f"{entry['id']}: left out, " + "; ".join(wrong))
+                    continue
+                component["packages"] = found
+        components.append(component)
     index = {
         "schema": "hydrocouple.registry-index/1",
         "sequence": sequence,
@@ -113,7 +129,8 @@ def main() -> int:
     args = parser.parse_args()
 
     index, notes = build_index(args.root, args.sequence, args.generated,
-                               None if args.offline else fetch_release_manifest)
+                               None if args.offline else fetch_release_manifest,
+                               None if args.offline else packages.read_json)
     for note in notes:
         print(f"NOTE  {note}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
