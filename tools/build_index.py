@@ -58,6 +58,8 @@ def build_index(root: Path, sequence: int, generated: str, fetch=None):
     entries, problems = registry.check(root)
     if problems:
         raise SystemExit("the registry has problems; run tools/validate.py")
+    revoked, _ = registry.read_revocations(root)
+    withdrawn = {(r["id"].lower(), r["version"]) for r in revoked}
     notes: list[str] = []
     components = []
     for item in entries:
@@ -76,6 +78,10 @@ def build_index(root: Path, sequence: int, generated: str, fetch=None):
                 notes.append(f"{entry['id']}: left out, release manifest is not valid: "
                              + "; ".join(found))
                 continue
+            if (entry["id"].lower(), manifest["version"]) in withdrawn:
+                notes.append(f"{entry['id']}: left out, its latest release "
+                             f"{manifest['version']} is revoked")
+                continue
         components.append({**{key: entry[key] for key in registry.ENTRY_KEYS},
                            "tier": item["tier"], "manifest": manifest})
     index = {
@@ -84,6 +90,7 @@ def build_index(root: Path, sequence: int, generated: str, fetch=None):
         "generated": generated,
         "categories": tomllib.loads((root / "categories.toml").read_text(encoding="utf-8")),
         "components": sorted(components, key=lambda c: c["id"].lower()),
+        "revoked": revoked,
     }
     found = registry.schema_problems(index, root / "schema" / registry.INDEX_SCHEMA)
     if found:
