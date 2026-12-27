@@ -49,6 +49,7 @@ components/<id>.toml        one file per component, added by pull request
 skills/<id>.toml            one file per skill or skill pack; same rules
 categories.toml             the lists an entry chooses from: kinds, functions, domains, tiers
 tiers.toml                  the tier of each listing; changed by maintainers only
+revocations.toml            versions that must not be used; changed by maintainers only
 schema/                     JSON Schemas for the release manifest and the index
 keys/                       how the index is signed, and the public key once it exists
 tools/                      the validator, the index builder and the signing tool (Python

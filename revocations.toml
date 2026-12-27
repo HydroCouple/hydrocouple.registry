@@ -1,0 +1,11 @@
+# Versions that must not be used. Only registry maintainers change this file.
+# A program that reads the index stops using a version listed here and shows the reason.
+# To report a version that should be listed, follow SECURITY.md.
+#
+# An entry stays here after its component is removed from the registry.
+#
+# [[revoked]]
+# id      = "org.example.component"
+# version = "1.2.3"
+# date    = "2026-12-26"
+# reason  = "One sentence that tells a user what is wrong and what to do."

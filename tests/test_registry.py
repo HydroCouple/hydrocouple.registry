@@ -271,6 +271,124 @@ class Harvest(unittest.TestCase):
         self.assertIn("offline", notes[0])
 
 
+def revocation(**changes) -> str:
+    """The text of a revocations.toml with one entry, changed as asked; None drops a key."""
+    entry = {"id": "org.example.rain", "version": "1.2.0", "date": "2026-12-26",
+             "reason": "The release file was replaced after it was listed. Remove it."}
+    entry.update(changes)
+    return "[[revoked]]\n" + toml_text({k: v for k, v in entry.items() if v is not None})
+
+
+class Revocations(unittest.TestCase):
+    def registry_with(self, case: str, text: str | None, manifest: dict | None = None):
+        files = {"components/org.example.rain.toml": toml_text(GOOD_ENTRY)}
+        if text is not None:
+            files["revocations.toml"] = text
+        root = make_registry(case, files)
+        fetch = (lambda repository, ident: manifest) if manifest else None
+        return root, fetch
+
+    def test_this_registry_revokes_nothing_yet(self):
+        self.assertEqual(registry.read_revocations(ROOT), ([], []))
+        index, _ = build_index.build_index(ROOT, 7, "2026-12-26")
+        self.assertEqual(index["revoked"], [])
+
+    def test_a_registry_without_the_file_revokes_nothing(self):
+        root, _ = self.registry_with("revoked_no_file", None)
+        self.assertEqual(registry.read_revocations(root), ([], []))
+        self.assertEqual(build_index.build_index(root, 3, "2026-12-26")[0]["revoked"], [])
+
+    def test_revoked_versions_are_in_the_index_in_order(self):
+        text = (revocation(id="org.example.zebra", version="2.0.0")
+                + revocation(version="1.2.0") + revocation(version="1.1.0"))
+        root, fetch = self.registry_with("revoked_listed", text,
+                                         {**GOOD_MANIFEST, "version": "1.3.0"})
+        self.assertEqual(registry.check(root)[1], [])
+        index, notes = build_index.build_index(root, 3, "2026-12-26", fetch)
+        (root / "index.json").write_bytes(build_index.to_bytes(index))
+        self.assertEqual(notes, [])
+        self.assertEqual([(r["id"], r["version"]) for r in index["revoked"]],
+                         [("org.example.rain", "1.1.0"), ("org.example.rain", "1.2.0"),
+                          ("org.example.zebra", "2.0.0")])
+        self.assertEqual(sorted(index["revoked"][0]), ["date", "id", "reason", "version"])
+        # The component is still listed: its latest release is not a revoked one.
+        self.assertEqual([c["manifest"]["version"] for c in index["components"]], ["1.3.0"])
+        self.assertEqual(registry.schema_problems(index, ROOT / "schema" / registry.INDEX_SCHEMA), [])
+
+    def test_a_version_stays_revoked_after_its_component_is_removed(self):
+        root, _ = self.registry_with("revoked_unregistered", revocation(id="org.example.gone"))
+        (root / "components" / "org.example.rain.toml").unlink()
+        self.assertEqual(registry.check(root)[1], [])
+        self.assertEqual(build_index.build_index(root, 3, "2026-12-26")[0]["revoked"][0]["id"],
+                         "org.example.gone")
+
+    def test_a_component_whose_latest_release_is_revoked_is_left_out(self):
+        root, fetch = self.registry_with("revoked_latest", revocation(), GOOD_MANIFEST)
+        index, notes = build_index.build_index(root, 3, "2026-12-26", fetch)
+        self.assertEqual(index["components"], [])
+        self.assertIn("1.2.0 is revoked", notes[0])
+        self.assertEqual(len(index["revoked"]), 1)
+
+    def test_a_revoked_version_kept_in_the_registry_is_a_problem(self):
+        entry = {**GOOD_ENTRY, "id": "org.hydrocouple.rain",
+                 "repository": "https://github.com/HydroCouple/rain"}
+        root = make_registry("revoked_kept_manifest", {
+            "components/org.hydrocouple.rain.toml": toml_text(entry),
+            "components/org.hydrocouple.rain.manifest.json": json.dumps(
+                {**GOOD_MANIFEST, "id": "org.hydrocouple.rain", "parts": [{"kind": "engine-io"}]}),
+            "revocations.toml": revocation(id="org.hydrocouple.rain"),
+        })
+        problems = registry.check(root)[1]
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("version 1.2.0 is revoked", problems[0])
+
+    def test_each_field_is_checked(self):
+        cases = {
+            "id": [dict(id="9bad"), dict(id="has space"), dict(id="a" * 129), dict(id=7)],
+            "version": [dict(version="v1.2.0"), dict(version="1.2 0"), dict(version="1" * 65),
+                        dict(version=1.2)],
+            "date": [dict(date="26-12-2026"), dict(date="2026-13-01"), dict(date="2026-02-30"),
+                     dict(date="2026-12-26T00:00:00"), dict(date=20261226)],
+            "reason": [dict(reason="Bad."), dict(reason="x" * 301), dict(reason=" padded reason "),
+                       dict(reason="two\nlines of reason")],
+            "needs exactly": [dict(reason=None), dict(date=None), dict(severity="high")],
+        }
+        number = 0
+        for word, changes in cases.items():
+            for change in changes:
+                number += 1
+                with self.subTest(change=change):
+                    root, _ = self.registry_with(f"revoked_bad_{number:02d}", revocation(**change))
+                    revoked, problems = registry.read_revocations(root)
+                    self.assertEqual(revoked, [])
+                    self.assertEqual(len(problems), 1, problems)
+                    self.assertIn(word, problems[0])
+                    self.assertTrue(problems[0].startswith("revocations.toml: entry 1: "))
+                    # The validator reports it, and no index is built from such a registry.
+                    self.assertIn(problems[0], registry.check(root)[1])
+                    with self.assertRaises(SystemExit):
+                        build_index.build_index(root, 3, "2026-12-26")
+
+    def test_a_version_listed_twice_is_a_problem(self):
+        root, _ = self.registry_with("revoked_twice",
+                                     revocation() + revocation(id="ORG.example.rain"))
+        revoked, problems = registry.read_revocations(root)
+        self.assertEqual(len(revoked), 1)
+        self.assertIn("listed twice", problems[0])
+
+    def test_a_file_of_another_shape_is_a_problem(self):
+        for number, text in enumerate(['revoked = "org.example.rain 1.2.0"\n',
+                                       '[revoked]\nid = "org.example.rain"\n',
+                                       'revoked = ["org.example.rain"]\n',
+                                       "[[revoked]\n"]):
+            with self.subTest(text=text):
+                root, _ = self.registry_with(f"revoked_shape_{number}", text)
+                revoked, problems = registry.read_revocations(root)
+                self.assertEqual(revoked, [])
+                self.assertEqual(len(problems), 1, problems)
+                self.assertTrue(problems[0].startswith("revocations.toml"))
+
+
 class ReleaseAssets(unittest.TestCase):
     """Which file of a release is read. `read` stands in for the network."""
     BASE = "https://github.com/example/rain/releases/latest/download/"

@@ -4,6 +4,7 @@ Python 3.11 or later, standard library only.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import tomllib
@@ -22,6 +23,8 @@ ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 REPOSITORY_RE = re.compile(r"^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$")
 HANDLE_RE = re.compile(r"^@[A-Za-z0-9][A-Za-z0-9-]*(/[A-Za-z0-9._-]+)?$")
 KEYWORD_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
+VERSION_RE = re.compile(r"^[0-9][A-Za-z0-9.+-]*$")
+REVOCATION_KEYS = ("id", "version", "date", "reason")
 
 # ---------------------------------------------------------------------------
 # A small JSON Schema checker. It supports only the keywords below, and refuses
@@ -163,6 +166,55 @@ def _entry_problems(entry: dict, stem: str, categories: dict) -> list[str]:
     return out
 
 
+def read_revocations(root: Path) -> tuple[list[dict], list[str]]:
+    """The versions revocations.toml lists, in index order, and the problems in that file.
+
+    An id need not be registered: a version stays revoked after its component is removed.
+    """
+    name = "revocations.toml"
+    path = root / name
+    if not path.exists():
+        return [], []
+    try:
+        listed = tomllib.loads(path.read_text(encoding="utf-8")).get("revoked", [])
+    except tomllib.TOMLDecodeError as err:
+        return [], [f"{name}: not valid TOML ({err})"]
+    if not isinstance(listed, list):
+        return [], [f"{name}: write each revoked version as a [[revoked]] table"]
+    problems: list[str] = []
+    seen: set[tuple[str, str]] = set()
+    revoked: list[dict] = []
+    for number, item in enumerate(listed, start=1):
+        where = f"{name}: entry {number}"
+        if not isinstance(item, dict) or sorted(item) != sorted(REVOCATION_KEYS):
+            problems.append(f"{where}: needs exactly {', '.join(REVOCATION_KEYS)}")
+            continue
+        ident, version, date, reason = (item[key] for key in REVOCATION_KEYS)
+        found = []
+        if not (isinstance(ident, str) and ID_RE.match(ident) and len(ident) <= 128):
+            found.append("id is not a valid identifier")
+        if not (isinstance(version, str) and VERSION_RE.match(version) and len(version) <= 64):
+            found.append("version is not a valid version")
+        try:
+            if not isinstance(date, str) or datetime.date.fromisoformat(date).isoformat() != date:
+                raise ValueError
+        except ValueError:
+            found.append("date must be a day written YYYY-MM-DD")
+        if not (isinstance(reason, str) and 10 <= len(reason) <= 300
+                and reason == reason.strip() and "\n" not in reason):
+            found.append("reason must be one line of 10 to 300 characters")
+        if not found:
+            key = (ident.lower(), version)
+            if key in seen:
+                found.append(f"{ident} {version} is listed twice")
+            seen.add(key)
+        if found:
+            problems += [f"{where}: {p}" for p in found]
+        else:
+            revoked.append({key: item[key] for key in REVOCATION_KEYS})
+    return sorted(revoked, key=lambda r: (r["id"].lower(), r["version"])), problems
+
+
 def check(root: Path) -> tuple[list[dict], list[str]]:
     """Read the registry at `root`.
 
@@ -229,4 +281,14 @@ def check(root: Path) -> tuple[list[dict], list[str]]:
                             f"{' and '.join(FIRST_PARTY_TIERS)} can be set here for now")
         elif not ident.lower().startswith(RESERVED_PREFIX):
             problems.append(f"tiers.toml: {tier!r} is for {RESERVED_PREFIX}* entries only")
+
+    revoked, found = read_revocations(root)
+    problems += found
+    withdrawn = {(r["id"].lower(), r["version"]) for r in revoked}
+    for item in entries:
+        manifest = item["manifest"]
+        if manifest and (item["entry"]["id"].lower(), manifest.get("version")) in withdrawn:
+            problems.append(f"{item['dir']}/{item['entry']['id']}.manifest.json: version "
+                            f"{manifest['version']} is revoked; list another version or "
+                            "remove the entry")
     return entries, problems
