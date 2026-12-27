@@ -26,7 +26,7 @@ Every listing carries a tier. The registry sets it; an author cannot.
 
 | Tier | Meaning |
 |---|---|
-| Built in | Part of the engine or SWMMVis. Nothing to install. |
+| Built in | Part of the engine, SWMMVis or the OpenSWMM MCP server. Nothing to install. |
 | Bundled | First-party, shipped with the installers. |
 | Verified | Third-party, checked against a named release. |
 | Community | Third-party, listed. The listing was reviewed; the code was not. |
@@ -35,9 +35,10 @@ Every listing carries a tier. The registry sets it; an author cannot.
 
 This registry is new. As of December 2026:
 
-- Listed: the six file-format plugins that are built into the OpenSWMM engine.
-- The index is published without a signature until its signing key exists
-  ([keys/README.md](keys/README.md)). SWMMVis does not install from it yet.
+- Listed: the six file-format plugins that are built into the OpenSWMM engine, and the
+  assistant skills that ship with the OpenSWMM MCP server.
+- The index is signed ([keys/README.md](keys/README.md)). Installing from it inside SWMMVis
+  arrives with SWMMVis 6.0.0-alpha.4.
 - No component is Verified. The checks for that tier are not published yet.
 - First-party entries keep their manifest in this repository
   (`components/<id>.manifest.json`) until their builds write one. Third-party entries may not.
@@ -51,7 +52,7 @@ categories.toml             the lists an entry chooses from: kinds, functions, d
 tiers.toml                  the tier of each listing; changed by maintainers only
 revocations.toml            versions that must not be used; changed by maintainers only
 schema/                     JSON Schemas for the release manifest and the index
-keys/                       how the index is signed, and the public key once it exists
+keys/                       how the index is signed, and the public key
 tools/                      the validator, the index builder and the signing tool (Python
                             standard library only; signing also needs OpenSSL 3)
 tests/                      tests for the tools
