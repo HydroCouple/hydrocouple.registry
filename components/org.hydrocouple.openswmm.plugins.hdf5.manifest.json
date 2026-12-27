@@ -6,6 +6,7 @@
   "version": "1.0.0",
   "vendor": "HydroCouple",
   "license": "Apache-2.0",
+  "url": "https://hydrocouple.org",
   "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
   "parts": [
     {
