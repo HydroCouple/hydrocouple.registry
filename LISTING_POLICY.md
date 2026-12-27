@@ -20,6 +20,18 @@ A listing is accepted when all of these hold:
 5. **Categories.** The function and domains come from `categories.toml`.
 6. **No binaries here.** Every downloadable file is an asset of the author's own release,
    named with its SHA-256 checksum and size.
+7. **Scope.** The component works with this ecosystem in at least one of these ways:
+   - it plugs into the OpenSWMM engine, SWMMVis, HydroCouple Composer or the OpenSWMM MCP
+     server;
+   - it is built on the OpenSWMM engine, one of its bindings (WebAssembly included) or the
+     HydroCouple interfaces;
+   - it is data that one of them can use, such as SWMM models or benchmark cases.
+8. **Browser tools.** A `web-app` runs the OpenSWMM engine or a HydroCouple component in the
+   browser, or opens or writes SWMM model or results files. The author controls the page. The
+   page says whether it sends a visitor's files or data to a server.
+
+A website, article, course or general calculator that does none of this is not listed, however
+useful it is.
 
 ## 2. Grounds for refusing or removing a listing
 
@@ -68,9 +80,19 @@ A reviewer with a competing interest in a listing does not review it.
 
 ## 5. Terms for an entry
 
-An entry is published under this repository's licence, Apache-2.0. Nothing else is asked of
-the person who adds it. The component itself stays under its author's licence.
+An entry is published under this repository's licence, Apache-2.0. The component itself stays
+under its author's licence.
 
-## 6. Not yet decided
+By submitting an entry, you confirm that you have the right to share everything the listing
+points to, including any models and data.
+
+## 6. No warranty
+
+Listed components belong to their authors. A tier says what was checked and is not a promise
+that a component is correct, safe or fit for a purpose. The registry and its maintainers do not
+warrant listed components and, as far as the law allows, are not liable for their use. A
+qualified person should check results before they are used for engineering decisions.
+
+## 7. Not yet decided
 
 - The verification standard for the Verified tier.
