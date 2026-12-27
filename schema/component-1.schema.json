@@ -104,6 +104,7 @@
         },
         "compatibility": {
           "type": "object",
+          "description": "What the part was built against, by key. A library built against the OpenSWMM engine names the API piece of that engine's compatibility key as engineApi.",
           "additionalProperties": {
             "type": [
               "string",
@@ -233,6 +234,11 @@
         "size": {
           "type": "integer",
           "minimum": 1
+        },
+        "toolchain": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.+-]{1,64}$",
+          "description": "For a compiled library: the toolchain piece of the compatibility key of the OpenSWMM engine it was built with. Leave it out for a file that holds no compiled code."
         }
       }
     }

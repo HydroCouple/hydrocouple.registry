@@ -203,6 +203,17 @@ class Manifests(unittest.TestCase):
         _, problems = self.first_party("manifest_bad_sha", manifest)
         self.assertTrue(any("sha256" in p for p in problems), problems)
 
+    def test_artifact_names_its_toolchain(self):
+        def with_toolchain(case, toolchain):
+            part = {"kind": "adapter", "compatibility": {"engineApi": "openswmm-engine-compat/1:" + "a" * 64},
+                    "artifacts": [{"platform": "linux", "arch": "x86_64", "url": "https://x.example/a.zip",
+                                   "sha256": "0" * 64, "size": 10, "toolchain": toolchain}]}
+            manifest = {**GOOD_MANIFEST, "id": "org.hydrocouple.demo", "parts": [part]}
+            return self.first_party(case, manifest)[1]
+        self.assertEqual(with_toolchain("manifest_toolchain", "linux-x86_64-libstdc++"), [])
+        problems = with_toolchain("manifest_bad_toolchain", "GCC 13")
+        self.assertTrue(any(".toolchain" in p for p in problems), problems)
+
     def test_artifact_not_https(self):
         part = {"kind": "adapter", "artifacts": [{"platform": "any", "url": "http://x.example/a.zip",
                                                   "sha256": "0" * 64, "size": 10}]}
