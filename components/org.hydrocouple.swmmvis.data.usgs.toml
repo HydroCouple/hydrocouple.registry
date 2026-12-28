@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.swmmvis.data.usgs"
+repository  = "https://github.com/HydroCouple/hydrocouple.gui.data"
+maintainers = ["@HydroCouple"]
+function    = "data"
+domains     = ["hydrology", "forcing"]
+keywords    = ["streamgage", "observations", "water-data", "time-series"]

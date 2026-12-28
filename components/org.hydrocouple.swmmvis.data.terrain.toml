@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.swmmvis.data.terrain"
+repository  = "https://github.com/HydroCouple/hydrocouple.gui.data"
+maintainers = ["@HydroCouple"]
+function    = "data"
+domains     = ["hydrology", "surface-flow-2d"]
+keywords    = ["dem", "elevation", "3dep", "geotiff", "usgs"]
