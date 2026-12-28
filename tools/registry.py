@@ -16,7 +16,7 @@ ENTRY_DIRS = ("components", "skills")
 ENTRY_KEYS = ("id", "repository", "maintainers", "function", "domains", "keywords")
 RESERVED_PREFIX = "org.hydrocouple."
 FOUNDATION_REPOSITORIES = "https://github.com/HydroCouple/"
-FIRST_PARTY_TIERS = ("built-in", "bundled")
+FIRST_PARTY_TIERS = ("built-in", "bundled", "official")
 DEFAULT_TIER = "community"
 MANIFEST_SCHEMA = "component-1.schema.json"
 INDEX_SCHEMA = "index-1.schema.json"
@@ -298,7 +298,7 @@ def check(root: Path) -> tuple[list[dict], list[str]]:
             problems.append(f"tiers.toml: {ident!r} is not a registered id")
         elif tier not in FIRST_PARTY_TIERS:
             problems.append(f"tiers.toml: {ident!r} has tier {tier!r}; only "
-                            f"{' and '.join(FIRST_PARTY_TIERS)} can be set here for now")
+                            f"{', '.join(FIRST_PARTY_TIERS)} can be set here for now")
         elif not ident.lower().startswith(RESERVED_PREFIX):
             problems.append(f"tiers.toml: {tier!r} is for {RESERVED_PREFIX}* entries only")
 

@@ -53,7 +53,8 @@ not a ground.
 
 The registry sets the tier of every listing in `tiers.toml`. Authors cannot set it.
 
-- **Built in** and **Bundled** are for first-party software.
+- **Built in**, **Bundled** and **Official** are for first-party software. An Official
+  component is released by HydroCouple and downloaded on request.
 - **Community** is the tier of every new third-party listing. The listing was reviewed under
   section 1. The code was not.
 - **Verified** belongs to one checked version of a component, named by the SHA-256 checksums

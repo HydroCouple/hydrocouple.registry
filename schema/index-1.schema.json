@@ -213,6 +213,7 @@
           "enum": [
             "built-in",
             "bundled",
+            "official",
             "verified",
             "community"
           ]

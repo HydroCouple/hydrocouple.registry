@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.swmmvis.data.noaa"
+repository  = "https://github.com/HydroCouple/hydrocouple.gui.data"
+maintainers = ["@HydroCouple"]
+function    = "data"
+domains     = ["hydrology", "forcing"]
+keywords    = ["atlas-14", "design-storm", "rainfall", "precipitation-frequency"]
