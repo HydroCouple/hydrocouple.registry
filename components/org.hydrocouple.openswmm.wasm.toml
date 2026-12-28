@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.openswmm.wasm"
+repository  = "https://github.com/HydroCouple/openswmm.engine.wasm"
+maintainers = ["@HydroCouple"]
+function    = "simulation"
+domains     = ["hydrology", "network-hydraulics", "surface-flow-2d", "water-quality"]
+keywords    = ["wasm", "bindings", "typescript", "npm"]

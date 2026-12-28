@@ -12,3 +12,7 @@
 "org.hydrocouple.openswmm.plugins.hdf5" = "built-in"
 # Shipped inside the OpenSWMM MCP server. Nothing to install.
 "org.hydrocouple.openswmm.mcp.skills" = "built-in"
+# Released by HydroCouple on PyPI and npm. The version is in each .manifest.json here: update
+# it when a new version is published.
+"org.hydrocouple.openswmm.python" = "official"
+"org.hydrocouple.openswmm.wasm" = "official"

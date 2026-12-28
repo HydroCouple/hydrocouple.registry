@@ -1,0 +1,19 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.openswmm.python",
+  "caption": "OpenSWMM Engine for Python",
+  "description": "Python bindings for the OpenSWMM engine: build, run and read SWMM models from Python.",
+  "version": "6.0.0a3",
+  "vendor": "HydroCouple",
+  "license": "MIT",
+  "url": "https://hydrocouple.org",
+  "parts": [
+    {
+      "kind": "library",
+      "install": {
+        "method": "pip",
+        "requirement": "openswmm==6.0.0a3"
+      }
+    }
+  ]
+}

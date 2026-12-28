@@ -170,6 +170,10 @@ class EntriesThatMustBeRefused(unittest.TestCase):
         self.refused("tier_third_party", "entries only",
                      tiers='[tiers]\n"org.example.rain" = "bundled"\n')
 
+    def test_official_is_first_party_only(self):
+        self.refused("tier_official_third_party", "entries only",
+                     tiers='[tiers]\n"org.example.rain" = "official"\n')
+
     def test_verified_cannot_be_set_yet(self):
         self.refused("tier_verified", "can be set here for now",
                      tiers='[tiers]\n"org.example.rain" = "verified"\n')

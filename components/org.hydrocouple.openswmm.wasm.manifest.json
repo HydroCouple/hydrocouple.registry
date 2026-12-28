@@ -1,0 +1,19 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.openswmm.wasm",
+  "caption": "OpenSWMM Engine for WebAssembly",
+  "description": "WebAssembly bindings for the OpenSWMM engine, with a typed TypeScript layer, to run SWMM models in a browser or in Node.",
+  "version": "6.0.0-alpha.4",
+  "vendor": "HydroCouple",
+  "license": "Apache-2.0",
+  "url": "https://hydrocouple.org",
+  "parts": [
+    {
+      "kind": "library",
+      "install": {
+        "method": "npm",
+        "requirement": "@hydrocouple/openswmm-engine-wasm@6.0.0-alpha.4"
+      }
+    }
+  ]
+}
