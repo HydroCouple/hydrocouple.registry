@@ -857,6 +857,15 @@ class TheHarvestJob(unittest.TestCase):
         triggers = self.text[self.text.index("\non:"):self.text.index("\npermissions:")]
         self.assertNotIn("pull_request", triggers)
 
+    def test_the_website_is_updated_after_the_index_is_published(self):
+        job = self.text[self.text.index("\n  website:"):]
+        self.assertIn("needs: publish", job)
+        self.assertIn("permissions: {}", job)
+        self.assertEqual(self.text.count("secrets.WEBSITE_UPDATE_TOKEN"), 1)
+        # GitHub may serve the previous index for 300 seconds.
+        self.assertGreater(int(job.split("sleep ")[1].split()[0]), 300)
+        self.assertLess(job.index("sleep "), job.index("gh workflow run pages.yml"))
+
     def test_the_publish_script_carries_the_signature(self):
         script = (ROOT / "tools" / "publish_index.sh").read_text()
         self.assertIn("git add index.json.sig", script)

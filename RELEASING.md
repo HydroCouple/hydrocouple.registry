@@ -33,8 +33,8 @@ These numbers are separate and do not follow the release:
    `dev` has nothing new, there is no release that week.
 2. A maintainer reads the list, approves the pull request and merges it with **Create a merge
    commit**. Squash or rebase would make `dev` and `main` drift apart. Do not delete `dev`.
-3. The push to `main` builds, signs and publishes the index. It also tags the release and
-   publishes its notes.
+3. The push to `main` builds, signs and publishes the index, then updates the website's Registry
+   page. It also tags the release and publishes its notes.
 
 A pull request merged into `dev` while the release is open joins that release. Run the
 **Release** workflow again to refresh the list. To release on another day, run it from the
@@ -65,3 +65,9 @@ undone changes back later, revert that revert on `dev`.
   opens. The release still has its `validate` result, from the push to `dev`.
 - **`dev`** requires a pull request and the `validate` check, and cannot be deleted.
 - **`main` stays the default branch.** GitHub runs scheduled jobs only from the default branch.
+- **The secret `WEBSITE_UPDATE_TOKEN`** lets the publishing job start the website's update. It is a
+  fine-grained personal access token of a maintainer, with `HydroCouple` as resource owner, access
+  to the repository `hydrocouple.github.io` only, and the single permission **Actions: Read and
+  write**. Set it with `gh secret set WEBSITE_UPDATE_TOKEN --repo HydroCouple/hydrocouple.registry`,
+  which asks for the token. Replace it before it expires. Without it the website still updates on
+  its own schedule, only later.
