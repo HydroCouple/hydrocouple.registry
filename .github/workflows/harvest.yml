@@ -69,3 +69,23 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The website serves its own copy of the index, which its publishing job reads from the
+  # index branch. GitHub may serve the previous index from there for five minutes, hence the
+  # wait. The token can start the website's jobs and nothing else; RELEASING.md says how it is
+  # made. The index is already published here, so a failure leaves only the website behind.
+  website:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Update the website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_UPDATE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::No website token is set, so the website updates on its own schedule."
+            exit 0
+          fi
+          sleep 320
+          gh workflow run pages.yml --repo HydroCouple/hydrocouple.github.io --ref master
