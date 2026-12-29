@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.swmmvis.assistant"
+repository  = "https://github.com/HydroCouple/hydrocouple.gui.assistant"
+maintainers = ["@HydroCouple"]
+function    = "interface"
+domains     = ["hydrology", "network-hydraulics", "surface-flow-2d"]
+keywords    = ["assistant", "ai", "model-review", "swmmvis"]
