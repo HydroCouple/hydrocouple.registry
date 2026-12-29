@@ -12,10 +12,11 @@
 "org.hydrocouple.openswmm.plugins.hdf5" = "built-in"
 # Shipped inside the OpenSWMM MCP server. Nothing to install.
 "org.hydrocouple.openswmm.mcp.skills" = "built-in"
-# Shipped with SWMMVis. Newer versions are read from their own releases.
-"org.hydrocouple.swmmvis.data.terrain" = "bundled"
-"org.hydrocouple.swmmvis.data.usgs" = "bundled"
-"org.hydrocouple.swmmvis.data.noaa" = "bundled"
+# Released by HydroCouple and installed from the catalogue.
+"org.hydrocouple.swmmvis.data.terrain" = "official"
+"org.hydrocouple.swmmvis.data.usgs" = "official"
+"org.hydrocouple.swmmvis.data.noaa" = "official"
+"org.hydrocouple.swmmvis.assistant" = "official"
 # Released by HydroCouple on PyPI and npm. The version is in each .manifest.json here: update
 # it when a new version is published.
 "org.hydrocouple.openswmm.python" = "official"
