@@ -30,7 +30,7 @@ Every listing carries a tier. The registry sets it; an author cannot.
 | Bundled | First-party, shipped with the installers. |
 | Official | First-party, released by HydroCouple and downloaded on request. |
 | Verified | Third-party, checked against a named release. |
-| Community | Third-party, listed. The listing was reviewed; the code was not. |
+| Community | Third-party, listed. The listing was reviewed; the code was not. Its author alone is responsible for its content, upkeep and support. |
 
 ## Status
 
