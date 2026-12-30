@@ -56,7 +56,8 @@ The registry sets the tier of every listing in `tiers.toml`. Authors cannot set 
 - **Built in**, **Bundled** and **Official** are for first-party software. An Official
   component is released by HydroCouple and downloaded on request.
 - **Community** is the tier of every new third-party listing. The listing was reviewed under
-  section 1. The code was not.
+  section 1. The code was not. Its author alone is responsible for its content, upkeep and
+  support.
 - **Verified** belongs to one checked version of a component, named by the SHA-256 checksums
   of its release files. A later version is Community until it is checked.
 
@@ -92,7 +93,9 @@ points to, including any models and data.
 
 ## 6. No warranty
 
-Listed components belong to their authors. A tier says what was checked and is not a promise
+Listed components belong to their authors, who alone are responsible for their content, upkeep
+and support. The registry does not maintain, host or support third-party components, and does
+not check that a listing stays current. A tier says what was checked and is not a promise
 that a component is correct, safe or fit for a purpose. The registry and its maintainers do not
 warrant listed components and, as far as the law allows, are not liable for their use. A
 qualified person should check results before they are used for engineering decisions.
