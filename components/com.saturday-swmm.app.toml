@@ -1,0 +1,6 @@
+id          = "com.saturday-swmm.app"
+repository  = "https://github.com/scott-jeffers/saturday-swmm"
+maintainers = ["@scott-jeffers"]
+function    = "interface"
+domains     = ["hydrology", "network-hydraulics", "surface-flow-2d", "green-infrastructure", "distribution"]
+keywords    = ["swmm", "browser", "map", "scenarios", "design-storms", "flooding", "lid", "epanet"]
