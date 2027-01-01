@@ -1,0 +1,57 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.components.timeseriesprovider",
+  "caption": "Time Series from Files",
+  "description": "Reads time series from CSV, CE-QUAL-W2, SWMM and NetCDF files, on a UGRID mesh or not, and hands them to other components a time step at a time, one value per element.",
+  "version": "0.1.0-beta.1",
+  "vendor": "HydroCouple",
+  "license": "MIT",
+  "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent",
+  "documentation": "https://www.hydrocouple.org/TimeSeriesProviderComponent/",
+  "parts": [
+    {
+      "kind": "model-component",
+      "compatibility": {
+        "hydrocoupleSdk": "2.0.0-beta.2",
+        "hydrocoupleInterface": "2.0.0-beta.1"
+      },
+      "exchange": {
+        "outputs": [
+          {
+            "quantity": "time_series"
+          }
+        ]
+      },
+      "artifacts": [
+        {
+          "platform": "linux",
+          "arch": "arm64",
+          "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-linux-arm64.zip",
+          "sha256": "d42b6c6401c85e8608b83d6eedb01bf5b3f598ae3090b3e7d81474fc57f35a3d",
+          "size": 21171095
+        },
+        {
+          "platform": "linux",
+          "arch": "x86_64",
+          "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-linux-x86_64.zip",
+          "sha256": "2c116f2d7516cfe44e1bac32322cb01814b43749972867518f6f17b452626a66",
+          "size": 22204768
+        },
+        {
+          "platform": "macos",
+          "arch": "arm64",
+          "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-macos-arm64.zip",
+          "sha256": "86b5d0662a0c5ef90a9b01b6fd9d295894143861b7b42b18d7a3d19c69d0c52a",
+          "size": 16860865
+        },
+        {
+          "platform": "macos",
+          "arch": "x86_64",
+          "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-macos-x86_64.zip",
+          "sha256": "a503a71e2c3d1503533ed6158b9fdac36e272ae70b729876d3b53034f0ee274a",
+          "size": 17722946
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.components.timeseriesprovider"
+repository  = "https://github.com/HydroCouple/TimeSeriesProviderComponent"
+maintainers = ["@HydroCouple"]
+function    = "data"
+domains     = ["forcing"]
+keywords    = ["time-series", "csv", "netcdf", "ugrid", "ce-qual-w2", "weather", "boundary-conditions"]
