@@ -7,6 +7,7 @@
   "vendor": "HydroCouple",
   "license": "MIT",
   "url": "https://hydrocouple.org",
+  "documentation": "https://www.hydrocouple.org/openswmm.engine/python/",
   "parts": [
     {
       "kind": "library",

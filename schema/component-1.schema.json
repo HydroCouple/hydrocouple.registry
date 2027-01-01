@@ -52,6 +52,10 @@
     "url": {
       "$ref": "#/$defs/httpsUrl"
     },
+    "documentation": {
+      "$ref": "#/$defs/httpsUrl",
+      "description": "Where a user learns how to use the component."
+    },
     "citation": {
       "$ref": "#/$defs/httpsUrl"
     },

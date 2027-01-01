@@ -6,6 +6,7 @@
   "version": "0.2.0.dev0",
   "vendor": "HydroCouple",
   "license": "Apache-2.0",
+  "documentation": "https://www.hydrocouple.org/openswmm.mcp/",
   "parts": [
     {
       "kind": "agent-skill",
