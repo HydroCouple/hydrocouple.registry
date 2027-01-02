@@ -1,0 +1,95 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.components.terrainradiation",
+  "caption": "Terrain Radiation",
+  "description": "Works out from a terrain model the shade, the sky view, and the shortwave and longwave radiation that reach the water in a canyon or under cliffs, for every element of a model's own 1D, 2D or 3D mesh.",
+  "version": "0.5.0-beta.1",
+  "vendor": "HydroCouple",
+  "license": "MIT",
+  "url": "https://github.com/HydroCouple/TerrainRadiationComponent",
+  "documentation": "https://www.hydrocouple.org/TerrainRadiationComponent/",
+  "parts": [
+    {
+      "kind": "model-component",
+      "compatibility": {
+        "hydrocoupleSdk": "2.0.0-beta.2",
+        "hydrocoupleInterface": "2.0.0-beta.1"
+      },
+      "exchange": {
+        "inputs": [
+          {
+            "quantity": "shortwave_above"
+          },
+          {
+            "quantity": "diffuse_above"
+          },
+          {
+            "quantity": "air_temperature"
+          },
+          {
+            "quantity": "relative_humidity"
+          },
+          {
+            "quantity": "wind_speed"
+          },
+          {
+            "quantity": "cloud_cover"
+          },
+          {
+            "quantity": "longwave_above"
+          }
+        ],
+        "outputs": [
+          {
+            "quantity": "sky_view_factor"
+          },
+          {
+            "quantity": "shade_factor"
+          },
+          {
+            "quantity": "shortwave_factor"
+          },
+          {
+            "quantity": "shortwave_incident"
+          },
+          {
+            "quantity": "longwave_incident"
+          },
+          {
+            "quantity": "terrain_temperature"
+          }
+        ]
+      },
+      "artifacts": [
+        {
+          "platform": "linux",
+          "arch": "arm64",
+          "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-linux-arm64.zip",
+          "sha256": "2710396b871709f208883a3543f44c40eb0cc321b1eb8312f935d495b78d9e6e",
+          "size": 21213955
+        },
+        {
+          "platform": "linux",
+          "arch": "x86_64",
+          "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-linux-x86_64.zip",
+          "sha256": "b93585a727f20ad157cd314338c0a4d93d6b7bf5160351c11706008f44aa7353",
+          "size": 22262609
+        },
+        {
+          "platform": "macos",
+          "arch": "arm64",
+          "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-macos-arm64.zip",
+          "sha256": "a41674b4cbd6e1d5f8830fd6e434cd144aef4ce9c84523dddd461cd0a7c34b47",
+          "size": 16843157
+        },
+        {
+          "platform": "macos",
+          "arch": "x86_64",
+          "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-macos-x86_64.zip",
+          "sha256": "58cd9abc072139f017502560cbe49f5aa15c7644aee25d1c73eda6f24c29d864",
+          "size": 17707681
+        }
+      ]
+    }
+  ]
+}

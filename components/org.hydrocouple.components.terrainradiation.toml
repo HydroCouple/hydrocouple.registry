@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.components.terrainradiation"
+repository  = "https://github.com/HydroCouple/TerrainRadiationComponent"
+maintainers = ["@HydroCouple"]
+function    = "simulation"
+domains     = ["heat", "forcing", "receiving-waters"]
+keywords    = ["shade", "shading", "sky-view", "terrain", "canyon", "solar-radiation", "longwave", "stream-temperature", "ugrid"]
