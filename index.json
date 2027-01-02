@@ -1,0 +1,1140 @@
+{
+  "categories": {
+    "domains": {
+      "distribution": {
+        "description": "Pressurized water supply networks.",
+        "label": "Distribution"
+      },
+      "forcing": {
+        "description": "Rainfall, climate and boundary inputs.",
+        "label": "Forcing"
+      },
+      "green-infrastructure": {
+        "description": "Low impact development and source controls.",
+        "label": "Green infrastructure"
+      },
+      "groundwater": {
+        "description": "Subsurface flow and exchange with the surface.",
+        "label": "Groundwater"
+      },
+      "heat": {
+        "description": "Water temperature and heat exchange.",
+        "label": "Heat"
+      },
+      "hydrology": {
+        "description": "Rainfall, runoff and catchment processes.",
+        "label": "Hydrology"
+      },
+      "network-hydraulics": {
+        "description": "Flow in pipes, channels and structures.",
+        "label": "Network hydraulics"
+      },
+      "receiving-waters": {
+        "description": "Rivers, lakes, estuaries and coasts.",
+        "label": "Receiving waters"
+      },
+      "sediment": {
+        "description": "Erosion, transport and deposition.",
+        "label": "Sediment"
+      },
+      "surface-flow-2d": {
+        "description": "Overland flow on a mesh.",
+        "label": "2D surface flow"
+      },
+      "treatment": {
+        "description": "Treatment plants and processes.",
+        "label": "Treatment"
+      },
+      "water-quality": {
+        "description": "Transport and reaction of constituents.",
+        "label": "Water quality"
+      }
+    },
+    "functions": {
+      "analysis": {
+        "description": "Engineering analysis and reporting workflows.",
+        "label": "Analysis"
+      },
+      "calibration": {
+        "description": "Calibration and optimization.",
+        "label": "Calibration"
+      },
+      "compute": {
+        "description": "Runs existing numerics on other hardware.",
+        "label": "Compute"
+      },
+      "control": {
+        "description": "Real-time control, operations and learning environments.",
+        "label": "Control"
+      },
+      "coupling": {
+        "description": "Moves or transforms data between components.",
+        "label": "Coupling"
+      },
+      "data": {
+        "description": "File formats, time series, GIS and sensors.",
+        "label": "Data"
+      },
+      "interface": {
+        "description": "Panels, views and reports.",
+        "label": "Interface"
+      },
+      "model-building": {
+        "description": "Meshing, import and set-up.",
+        "label": "Model building"
+      },
+      "simulation": {
+        "description": "Computes a physical process.",
+        "label": "Simulation"
+      },
+      "uncertainty": {
+        "description": "Uncertainty and sensitivity analysis.",
+        "label": "Uncertainty"
+      },
+      "verification": {
+        "description": "Benchmark cases, checkers, provenance and audit.",
+        "label": "Verification"
+      }
+    },
+    "kinds": {
+      "adapter": {
+        "description": "A HydroCouple adapted-output factory that transforms data between components.",
+        "label": "Adapter"
+      },
+      "agent-skill": {
+        "description": "Instructions an AI assistant follows, in the open Agent Skills format.",
+        "label": "Assistant skill"
+      },
+      "compute-backend": {
+        "description": "Runs the 2D solver on other hardware through the GPU plugin interface.",
+        "label": "Compute backend"
+      },
+      "content-pack": {
+        "description": "Data files with no code: reaction decks, templates, benchmark cases.",
+        "label": "Content pack"
+      },
+      "engine-io": {
+        "description": "Reads or writes a file format through the engine plugin SDK.",
+        "label": "Engine file format"
+      },
+      "environment": {
+        "description": "A Gymnasium environment for control and optimization.",
+        "label": "Learning environment"
+      },
+      "gui-extension": {
+        "description": "A panel or tool loaded by SWMMVis.",
+        "label": "SWMMVis extension"
+      },
+      "library": {
+        "description": "A package other programs build on, such as the Python or WebAssembly bindings.",
+        "label": "Library"
+      },
+      "model-component": {
+        "description": "A HydroCouple model component, loaded by the engine host or Composer.",
+        "label": "Model component"
+      },
+      "python-extension": {
+        "description": "A Python package that extends SWMMVis.",
+        "label": "SWMMVis Python extension"
+      },
+      "web-app": {
+        "description": "Works with SWMM or HydroCouple models in a web browser. Nothing to install.",
+        "label": "Browser tool"
+      },
+      "workflow": {
+        "description": "A HydroCouple workflow component that drives a composition.",
+        "label": "Workflow"
+      }
+    },
+    "tiers": {
+      "built-in": {
+        "description": "Part of the engine, SWMMVis or the OpenSWMM MCP server. Nothing to install.",
+        "label": "Built in"
+      },
+      "bundled": {
+        "description": "First-party, shipped with the installers.",
+        "label": "Bundled"
+      },
+      "community": {
+        "description": "Third-party, listed. The listing was reviewed; the code was not. Its author alone is responsible for its content, upkeep and support.",
+        "label": "Community"
+      },
+      "official": {
+        "description": "First-party, released by HydroCouple and downloaded on request.",
+        "label": "Official"
+      },
+      "verified": {
+        "description": "Third-party, checked against a named release.",
+        "label": "Verified"
+      }
+    }
+  },
+  "components": [
+    {
+      "domains": [
+        "hydrology",
+        "network-hydraulics",
+        "surface-flow-2d",
+        "green-infrastructure",
+        "distribution"
+      ],
+      "function": "interface",
+      "id": "com.saturday-swmm.app",
+      "keywords": [
+        "swmm",
+        "browser",
+        "map",
+        "scenarios",
+        "design-storms",
+        "flooding",
+        "lid",
+        "epanet"
+      ],
+      "maintainers": [
+        "@scott-jeffers"
+      ],
+      "manifest": {
+        "caption": "Saturday-SWMM",
+        "description": "Open, edit and run SWMM models on a map in a web browser: scenarios, design storms, charts, profiles and 2D flooding results. In the browser, 1D models run with EPA SWMM 5.2. OpenSWMM 6, 2D included, runs on your own computer through the free Windows desktop version, which the browser version can also use. EPANET models open too.",
+        "id": "com.saturday-swmm.app",
+        "license": "GPL-3.0-or-later",
+        "parts": [
+          {
+            "kind": "web-app",
+            "launch": "https://saturday-swmm.com/app/"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://saturday-swmm.com",
+        "vendor": "Scott Jeffers",
+        "version": "0.65.0"
+      },
+      "repository": "https://github.com/scott-jeffers/saturday-swmm",
+      "tier": "community"
+    },
+    {
+      "domains": [
+        "heat",
+        "forcing",
+        "receiving-waters"
+      ],
+      "function": "simulation",
+      "id": "org.hydrocouple.components.terrainradiation",
+      "keywords": [
+        "shade",
+        "shading",
+        "sky-view",
+        "terrain",
+        "canyon",
+        "solar-radiation",
+        "longwave",
+        "stream-temperature",
+        "ugrid"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Terrain Radiation",
+        "description": "Works out from a terrain model the shade, the sky view, and the shortwave and longwave radiation that reach the water in a canyon or under cliffs, for every element of a model's own 1D, 2D or 3D mesh.",
+        "documentation": "https://www.hydrocouple.org/TerrainRadiationComponent/",
+        "id": "org.hydrocouple.components.terrainradiation",
+        "license": "MIT",
+        "parts": [
+          {
+            "artifacts": [
+              {
+                "arch": "arm64",
+                "platform": "linux",
+                "sha256": "2710396b871709f208883a3543f44c40eb0cc321b1eb8312f935d495b78d9e6e",
+                "size": 21213955,
+                "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-linux-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "linux",
+                "sha256": "b93585a727f20ad157cd314338c0a4d93d6b7bf5160351c11706008f44aa7353",
+                "size": 22262609,
+                "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-linux-x86_64.zip"
+              },
+              {
+                "arch": "arm64",
+                "platform": "macos",
+                "sha256": "a41674b4cbd6e1d5f8830fd6e434cd144aef4ce9c84523dddd461cd0a7c34b47",
+                "size": 16843157,
+                "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-macos-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "macos",
+                "sha256": "58cd9abc072139f017502560cbe49f5aa15c7644aee25d1c73eda6f24c29d864",
+                "size": 17707681,
+                "url": "https://github.com/HydroCouple/TerrainRadiationComponent/releases/download/v0.5.0-beta.1/org.hydrocouple.components.terrainradiation-0.5.0-beta.1-macos-x86_64.zip"
+              }
+            ],
+            "compatibility": {
+              "hydrocoupleInterface": "2.0.0-beta.1",
+              "hydrocoupleSdk": "2.0.0-beta.2"
+            },
+            "exchange": {
+              "inputs": [
+                {
+                  "quantity": "shortwave_above"
+                },
+                {
+                  "quantity": "diffuse_above"
+                },
+                {
+                  "quantity": "air_temperature"
+                },
+                {
+                  "quantity": "relative_humidity"
+                },
+                {
+                  "quantity": "wind_speed"
+                },
+                {
+                  "quantity": "cloud_cover"
+                },
+                {
+                  "quantity": "longwave_above"
+                }
+              ],
+              "outputs": [
+                {
+                  "quantity": "sky_view_factor"
+                },
+                {
+                  "quantity": "shade_factor"
+                },
+                {
+                  "quantity": "shortwave_factor"
+                },
+                {
+                  "quantity": "shortwave_incident"
+                },
+                {
+                  "quantity": "longwave_incident"
+                },
+                {
+                  "quantity": "terrain_temperature"
+                }
+              ]
+            },
+            "kind": "model-component"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://github.com/HydroCouple/TerrainRadiationComponent",
+        "vendor": "HydroCouple",
+        "version": "0.5.0-beta.1"
+      },
+      "repository": "https://github.com/HydroCouple/TerrainRadiationComponent",
+      "tier": "official"
+    },
+    {
+      "domains": [
+        "forcing"
+      ],
+      "function": "data",
+      "id": "org.hydrocouple.components.timeseriesprovider",
+      "keywords": [
+        "time-series",
+        "csv",
+        "netcdf",
+        "ugrid",
+        "ce-qual-w2",
+        "weather",
+        "boundary-conditions"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Time Series from Files",
+        "description": "Reads time series from CSV, CE-QUAL-W2, SWMM and NetCDF files, on a UGRID mesh or not, and hands them to other components a time step at a time, one value per element.",
+        "documentation": "https://www.hydrocouple.org/TimeSeriesProviderComponent/",
+        "id": "org.hydrocouple.components.timeseriesprovider",
+        "license": "MIT",
+        "parts": [
+          {
+            "artifacts": [
+              {
+                "arch": "arm64",
+                "platform": "linux",
+                "sha256": "d42b6c6401c85e8608b83d6eedb01bf5b3f598ae3090b3e7d81474fc57f35a3d",
+                "size": 21171095,
+                "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-linux-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "linux",
+                "sha256": "2c116f2d7516cfe44e1bac32322cb01814b43749972867518f6f17b452626a66",
+                "size": 22204768,
+                "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-linux-x86_64.zip"
+              },
+              {
+                "arch": "arm64",
+                "platform": "macos",
+                "sha256": "86b5d0662a0c5ef90a9b01b6fd9d295894143861b7b42b18d7a3d19c69d0c52a",
+                "size": 16860865,
+                "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-macos-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "macos",
+                "sha256": "a503a71e2c3d1503533ed6158b9fdac36e272ae70b729876d3b53034f0ee274a",
+                "size": 17722946,
+                "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent/releases/download/v0.1.0-beta.1/org.hydrocouple.components.timeseriesprovider-0.1.0-beta.1-macos-x86_64.zip"
+              }
+            ],
+            "compatibility": {
+              "hydrocoupleInterface": "2.0.0-beta.1",
+              "hydrocoupleSdk": "2.0.0-beta.2"
+            },
+            "exchange": {
+              "outputs": [
+                {
+                  "quantity": "time_series"
+                }
+              ]
+            },
+            "kind": "model-component"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://github.com/HydroCouple/TimeSeriesProviderComponent",
+        "vendor": "HydroCouple",
+        "version": "0.1.0-beta.1"
+      },
+      "repository": "https://github.com/HydroCouple/TimeSeriesProviderComponent",
+      "tier": "official"
+    },
+    {
+      "domains": [],
+      "function": "data",
+      "id": "org.hydrocouple.openswmm.builtin.input",
+      "keywords": [
+        "inp",
+        "model-input"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Default SWMM Input Plugin",
+        "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+        "description": "Reads and writes SWMM .inp model files.",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/",
+        "id": "org.hydrocouple.openswmm.builtin.input",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "engine-io"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "1.0.0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "built-in"
+    },
+    {
+      "domains": [],
+      "function": "data",
+      "id": "org.hydrocouple.openswmm.builtin.output",
+      "keywords": [
+        "out",
+        "results"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Default SWMM Output Plugin",
+        "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+        "description": "Writes the SWMM 5.x binary time-series results file (.out).",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/",
+        "id": "org.hydrocouple.openswmm.builtin.output",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "engine-io"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "1.0.0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "built-in"
+    },
+    {
+      "domains": [],
+      "function": "data",
+      "id": "org.hydrocouple.openswmm.builtin.report",
+      "keywords": [
+        "rpt",
+        "report"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Default SWMM Report Plugin",
+        "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+        "description": "Writes the SWMM summary report file (.rpt).",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/",
+        "id": "org.hydrocouple.openswmm.builtin.report",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "engine-io"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "1.0.0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "built-in"
+    },
+    {
+      "domains": [],
+      "function": "data",
+      "id": "org.hydrocouple.openswmm.builtin.state_io",
+      "keywords": [
+        "hot-start",
+        "state"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Default Hot-Start / State IO Plugin",
+        "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+        "description": "Reads and writes OpenSWMM hot-start files (*.hs) and reads legacy SWMM5 hot-start files (*.hsf).",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/",
+        "id": "org.hydrocouple.openswmm.builtin.state_io",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "engine-io"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "1.0.0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "built-in"
+    },
+    {
+      "domains": [],
+      "function": "analysis",
+      "id": "org.hydrocouple.openswmm.mcp.skills",
+      "keywords": [
+        "assistant",
+        "skills",
+        "calibration",
+        "scenarios",
+        "provenance"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "OpenSWMM MCP skills",
+        "description": "The assistant skills that ship with the OpenSWMM MCP server: step-by-step instructions an AI assistant follows with the server's tools for capacity assessment, calibration, operational optimization, scenario management, verified narratives and model provenance. They are part of the openswmm.mcp package, so there is nothing to install.",
+        "documentation": "https://www.hydrocouple.org/openswmm.mcp/",
+        "id": "org.hydrocouple.openswmm.mcp.skills",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "agent-skill",
+            "requires": {
+              "openswmmMcp": "==0.2.0.dev0",
+              "tools": [
+                "compare",
+                "get",
+                "gym_config",
+                "gym_describe",
+                "gym_job",
+                "gym_score",
+                "open_model",
+                "platform_finding",
+                "platform_model",
+                "platform_study",
+                "report",
+                "run",
+                "save"
+              ],
+              "toolsets": [
+                "gym",
+                "platform"
+              ]
+            },
+            "skill": "calibrate-model"
+          },
+          {
+            "kind": "agent-skill",
+            "requires": {
+              "openswmmMcp": "==0.2.0.dev0",
+              "tools": [
+                "describe",
+                "export",
+                "find",
+                "get",
+                "inspect",
+                "open_model",
+                "report",
+                "run",
+                "session",
+                "timeseries"
+              ],
+              "toolsets": []
+            },
+            "skill": "capacity-assessment"
+          },
+          {
+            "kind": "agent-skill",
+            "requires": {
+              "openswmmMcp": "==0.2.0.dev0",
+              "tools": [
+                "locate",
+                "sources"
+              ],
+              "toolsets": [
+                "ledger"
+              ]
+            },
+            "skill": "model-provenance"
+          },
+          {
+            "kind": "agent-skill",
+            "requires": {
+              "openswmmMcp": "==0.2.0.dev0",
+              "tools": [
+                "call",
+                "find",
+                "get",
+                "gym_config",
+                "gym_describe",
+                "gym_job",
+                "gym_score",
+                "open_model",
+                "platform_finding",
+                "platform_model",
+                "platform_study",
+                "run",
+                "save",
+                "set"
+              ],
+              "toolsets": [
+                "gym",
+                "platform"
+              ]
+            },
+            "skill": "operational-optimization"
+          },
+          {
+            "kind": "agent-skill",
+            "requires": {
+              "openswmmMcp": "==0.2.0.dev0",
+              "tools": [
+                "compare",
+                "edit",
+                "export",
+                "open_model",
+                "save",
+                "scenario",
+                "set"
+              ],
+              "toolsets": []
+            },
+            "skill": "scenario-management"
+          },
+          {
+            "kind": "agent-skill",
+            "requires": {
+              "openswmmMcp": "==0.2.0.dev0",
+              "tools": [
+                "open_model",
+                "run",
+                "session",
+                "tally"
+              ],
+              "toolsets": [
+                "ledger"
+              ]
+            },
+            "skill": "verified-narrative"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "vendor": "HydroCouple",
+        "version": "0.2.0.dev0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.mcp",
+      "tier": "built-in"
+    },
+    {
+      "domains": [],
+      "function": "data",
+      "id": "org.hydrocouple.openswmm.plugins.geopackage",
+      "keywords": [
+        "geopackage",
+        "gis",
+        "sqlite"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "GeoPackage I/O Plugin",
+        "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+        "description": "Reads and writes SWMM model definitions, simulation results, and observed data using the OGC GeoPackage format (SQLite with spatial extensions). Supports multi-run storage, network topology queries, and calibration workflows in a single .gpkg file.",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/",
+        "id": "org.hydrocouple.openswmm.plugins.geopackage",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "engine-io"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "1.0.0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "built-in"
+    },
+    {
+      "domains": [],
+      "function": "data",
+      "id": "org.hydrocouple.openswmm.plugins.hdf5",
+      "keywords": [
+        "hdf5",
+        "arrays"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "HDF5 Model I/O Plugin",
+        "citation": "https://github.com/HydroCouple/openswmm.engine/blob/develop/CITATION.cff",
+        "description": "Writes SWMM model definitions to a columnar HDF5 container: one group per object class, one array per attribute, in AUTHORED units. Intended for array-shaped consumers — h5py, xarray, MATLAB, notebooks — that want the model without parsing text or issuing SQL. See src/engine/io/hdf5/STRATEGY.md.",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/",
+        "id": "org.hydrocouple.openswmm.plugins.hdf5",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "kind": "engine-io"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "1.0.0"
+      },
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "built-in"
+    },
+    {
+      "domains": [
+        "hydrology",
+        "network-hydraulics",
+        "surface-flow-2d",
+        "water-quality"
+      ],
+      "function": "simulation",
+      "id": "org.hydrocouple.openswmm.python",
+      "keywords": [
+        "python",
+        "bindings",
+        "pypi"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "OpenSWMM Engine for Python",
+        "description": "Python bindings for the OpenSWMM engine: build, run and read SWMM models from Python.",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine/python/",
+        "id": "org.hydrocouple.openswmm.python",
+        "license": "MIT",
+        "parts": [
+          {
+            "install": {
+              "method": "pip",
+              "requirement": "openswmm==6.0.0a3"
+            },
+            "kind": "library"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "6.0.0a3"
+      },
+      "packages": [
+        {
+          "page": "https://pypi.org/project/openswmm/6.0.0a3/",
+          "requirement": "openswmm==6.0.0a3",
+          "source": "stated"
+        }
+      ],
+      "repository": "https://github.com/HydroCouple/openswmm.engine",
+      "tier": "official"
+    },
+    {
+      "domains": [
+        "hydrology",
+        "network-hydraulics",
+        "surface-flow-2d",
+        "water-quality"
+      ],
+      "function": "simulation",
+      "id": "org.hydrocouple.openswmm.wasm",
+      "keywords": [
+        "wasm",
+        "bindings",
+        "typescript",
+        "npm"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "OpenSWMM Engine for WebAssembly",
+        "description": "WebAssembly bindings for the OpenSWMM engine, with a typed TypeScript layer, to run SWMM models in a browser or in Node.",
+        "documentation": "https://www.hydrocouple.org/openswmm.engine.wasm/",
+        "id": "org.hydrocouple.openswmm.wasm",
+        "license": "Apache-2.0",
+        "parts": [
+          {
+            "install": {
+              "method": "npm",
+              "requirement": "@hydrocouple/openswmm-engine-wasm@6.0.0-alpha.4"
+            },
+            "kind": "library"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://hydrocouple.org",
+        "vendor": "HydroCouple",
+        "version": "6.0.0-alpha.4"
+      },
+      "packages": [
+        {
+          "page": "https://www.npmjs.com/package/@hydrocouple/openswmm-engine-wasm/v/6.0.0-alpha.4",
+          "requirement": "@hydrocouple/openswmm-engine-wasm@6.0.0-alpha.4",
+          "source": "stated"
+        }
+      ],
+      "repository": "https://github.com/HydroCouple/openswmm.engine.wasm",
+      "tier": "official"
+    },
+    {
+      "domains": [
+        "hydrology",
+        "network-hydraulics",
+        "surface-flow-2d"
+      ],
+      "function": "interface",
+      "id": "org.hydrocouple.swmmvis.assistant",
+      "keywords": [
+        "assistant",
+        "ai",
+        "model-review",
+        "swmmvis"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "SWMMVis Assistant",
+        "description": "Answers questions about the open storm water model and its results in SWMMVis, shows tables, charts and pages, and edits and runs the model when you approve. Works with the AI provider you choose and your own key. Version 0.1.0 is for Windows, Linux and Macs, and works only in the SWMMVis development build of 28 December 2026 (b90c8e928). SWMMVis 6.0.0-alpha.4 needs version 0.1.1.",
+        "id": "org.hydrocouple.swmmvis.assistant",
+        "license": "GPL-3.0-or-later",
+        "parts": [
+          {
+            "artifacts": [
+              {
+                "arch": "x86_64",
+                "platform": "linux",
+                "sha256": "f38b11e41395d3c277ceb38eac98c1794d320609218607738aa2625acfaa1534",
+                "size": 833776,
+                "toolchain": "gnu-13-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.assistant/releases/download/v0.1.0/org.hydrocouple.swmmvis.assistant-0.1.0-linux-x86_64.zip"
+              },
+              {
+                "arch": "arm64",
+                "platform": "macos",
+                "sha256": "5b9974cde2318c6069aa921504d36fa86c33558070f8ea2333f5ee76caf08514",
+                "size": 656315,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.assistant/releases/download/v0.1.0/org.hydrocouple.swmmvis.assistant-0.1.0-macos-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "macos",
+                "sha256": "52fe756dc40127dccae166c2f55062938673b838be8446182eb4709830a73f0c",
+                "size": 663906,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.assistant/releases/download/v0.1.0/org.hydrocouple.swmmvis.assistant-0.1.0-macos-x86_64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "windows",
+                "sha256": "859179d6ef100dd5d9758721ee0e6bef7613cce88e5c05eeebfc486d6f24b8db",
+                "size": 612279,
+                "toolchain": "msvc-145-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.assistant/releases/download/v0.1.0/org.hydrocouple.swmmvis.assistant-0.1.0-windows-x86_64.zip"
+              }
+            ],
+            "compatibility": {
+              "qt": "6.9.3",
+              "swmmvisEngineAbi": "exact",
+              "swmmvisSdkApi": "1.15"
+            },
+            "kind": "gui-extension"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://github.com/HydroCouple/hydrocouple.gui.assistant",
+        "vendor": "HydroCouple",
+        "version": "0.1.0"
+      },
+      "repository": "https://github.com/HydroCouple/hydrocouple.gui.assistant",
+      "tier": "official"
+    },
+    {
+      "domains": [
+        "hydrology",
+        "forcing"
+      ],
+      "function": "data",
+      "id": "org.hydrocouple.swmmvis.data.noaa",
+      "keywords": [
+        "atlas-14",
+        "design-storm",
+        "rainfall",
+        "precipitation-frequency"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Precipitation: NOAA Atlas 14 and design storms",
+        "description": "Fetches NOAA Atlas 14 rainfall for a location in SWMMVis, builds design storms from it or from standard distributions, compares them, and writes the chosen storm into the model.",
+        "id": "org.hydrocouple.swmmvis.data.noaa",
+        "license": "GPL-3.0-or-later",
+        "parts": [
+          {
+            "artifacts": [
+              {
+                "arch": "x86_64",
+                "platform": "linux",
+                "sha256": "51ce813dd73802255f294569c8e2f42a481c7dddbfe11dc9f2dbc1b8a8b36736",
+                "size": 269872,
+                "toolchain": "gnu-13-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.noaa-0.2.0-linux-x86_64.zip"
+              },
+              {
+                "arch": "arm64",
+                "platform": "macos",
+                "sha256": "f642214275cbadedc78728b18b351014aa0c5079ffdb5bca1e25ad19543bde28",
+                "size": 225069,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.noaa-0.2.0-macos-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "macos",
+                "sha256": "78aaee0b4c0854134d60c73257c35bbe8aec6f670ae42a326a212ecff432c672",
+                "size": 232383,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.noaa-0.2.0-macos-x86_64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "windows",
+                "sha256": "06f78b35645f62268662a08f948e73ac370d3a7a9ecae750d4e1acd1d948cb8b",
+                "size": 222089,
+                "toolchain": "msvc-145-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.noaa-0.2.0-windows-x86_64.zip"
+              }
+            ],
+            "compatibility": {
+              "qt": "6.9.3",
+              "swmmvisSdkApi": "1.15"
+            },
+            "kind": "gui-extension"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://github.com/HydroCouple/hydrocouple.gui.data",
+        "vendor": "OpenSWMM",
+        "version": "0.2.0"
+      },
+      "repository": "https://github.com/HydroCouple/hydrocouple.gui.data",
+      "tier": "official"
+    },
+    {
+      "domains": [
+        "hydrology",
+        "surface-flow-2d"
+      ],
+      "function": "data",
+      "id": "org.hydrocouple.swmmvis.data.terrain",
+      "keywords": [
+        "dem",
+        "elevation",
+        "3dep",
+        "geotiff",
+        "usgs"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "Elevation data",
+        "description": "Finds USGS 3D Elevation Program terrain for the current view or a boundary polygon in SWMMVis, shows the tiles on the map, and downloads them as the original GeoTIFFs or one cropped raster.",
+        "id": "org.hydrocouple.swmmvis.data.terrain",
+        "license": "GPL-3.0-or-later",
+        "parts": [
+          {
+            "artifacts": [
+              {
+                "arch": "x86_64",
+                "platform": "linux",
+                "sha256": "726a5c3e53c65ba9f82a6fbc58adf4a59dfc92ad12a5cd1fada1a72be64f42ff",
+                "size": 22162716,
+                "toolchain": "gnu-13-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.terrain-0.2.0-linux-x86_64.zip"
+              },
+              {
+                "arch": "arm64",
+                "platform": "macos",
+                "sha256": "7b7cf8825f61e0f9240a994c9662be3a289add79c47b7cebb586b5779ea6c2ce",
+                "size": 15767685,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.terrain-0.2.0-macos-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "macos",
+                "sha256": "0558a0bad0c6c9e595a0136ea2039ba3cb3630fb413182f3c766195406ebf716",
+                "size": 16261782,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.terrain-0.2.0-macos-x86_64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "windows",
+                "sha256": "bb88a167395e64d9b3e8d73f2c33cb5ce5a50bd270e068fed1c5ef199ccef1a3",
+                "size": 13289216,
+                "toolchain": "msvc-145-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.terrain-0.2.0-windows-x86_64.zip"
+              }
+            ],
+            "compatibility": {
+              "qt": "6.9.3",
+              "swmmvisSdkApi": "1.15"
+            },
+            "kind": "gui-extension"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://github.com/HydroCouple/hydrocouple.gui.data",
+        "vendor": "OpenSWMM",
+        "version": "0.2.0"
+      },
+      "repository": "https://github.com/HydroCouple/hydrocouple.gui.data",
+      "tier": "official"
+    },
+    {
+      "domains": [
+        "hydrology",
+        "forcing"
+      ],
+      "function": "data",
+      "id": "org.hydrocouple.swmmvis.data.usgs",
+      "keywords": [
+        "streamgage",
+        "observations",
+        "water-data",
+        "time-series"
+      ],
+      "maintainers": [
+        "@HydroCouple"
+      ],
+      "manifest": {
+        "caption": "USGS observations",
+        "description": "Finds USGS monitoring sites for the current view or a boundary polygon in SWMMVis, shows them on the map, and downloads their observations as time series beside the model.",
+        "id": "org.hydrocouple.swmmvis.data.usgs",
+        "license": "GPL-3.0-or-later",
+        "parts": [
+          {
+            "artifacts": [
+              {
+                "arch": "x86_64",
+                "platform": "linux",
+                "sha256": "68c69103371d3edc6b7e168cdd37270f5e2a239380b81610fff9d49f7f9302f5",
+                "size": 22162450,
+                "toolchain": "gnu-13-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.usgs-0.2.0-linux-x86_64.zip"
+              },
+              {
+                "arch": "arm64",
+                "platform": "macos",
+                "sha256": "2b0b69b192b07164222b492f1ab7c143f8aef3d18d2993faaa30b8deaf0f2169",
+                "size": 15768356,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.usgs-0.2.0-macos-arm64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "macos",
+                "sha256": "a8cf85bfd8b9c3bc71b843b5b43a23c2ab0760c181ef0832392fd11603567a7f",
+                "size": 16261916,
+                "toolchain": "appleclang-17-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.usgs-0.2.0-macos-x86_64.zip"
+              },
+              {
+                "arch": "x86_64",
+                "platform": "windows",
+                "sha256": "f5fb3210a1c4068818875a66ded811d743d2bd052531d4f52eb5d17e64ca3894",
+                "size": 13289253,
+                "toolchain": "msvc-145-8",
+                "url": "https://github.com/HydroCouple/hydrocouple.gui.data/releases/download/v0.2.0/org.hydrocouple.swmmvis.data.usgs-0.2.0-windows-x86_64.zip"
+              }
+            ],
+            "compatibility": {
+              "qt": "6.9.3",
+              "swmmvisSdkApi": "1.15"
+            },
+            "kind": "gui-extension"
+          }
+        ],
+        "schema": "hydrocouple.component/1",
+        "url": "https://github.com/HydroCouple/hydrocouple.gui.data",
+        "vendor": "OpenSWMM",
+        "version": "0.2.0"
+      },
+      "repository": "https://github.com/HydroCouple/hydrocouple.gui.data",
+      "tier": "official"
+    }
+  ],
+  "generated": "2027-01-02",
+  "revoked": [],
+  "schema": "hydrocouple.registry-index/1",
+  "sequence": 1798885940
+}
