@@ -1,0 +1,20 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.interface.python",
+  "caption": "HydroCouple Interfaces for Python",
+  "description": "The HydroCouple interfaces in Python: the definitions that components and the programs that run them share, with bindings to components built in C++.",
+  "version": "2.0.0b2",
+  "vendor": "HydroCouple",
+  "license": "MIT",
+  "url": "https://github.com/HydroCouple/HydroCouple",
+  "documentation": "https://www.hydrocouple.org/HydroCouple/python/",
+  "parts": [
+    {
+      "kind": "library",
+      "install": {
+        "method": "pip",
+        "requirement": "hydrocouple==2.0.0b2"
+      }
+    }
+  ]
+}
