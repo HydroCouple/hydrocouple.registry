@@ -257,6 +257,11 @@ class Manifests(unittest.TestCase):
             problems = self.problems_with(case, testResults=[bad])
             self.assertTrue(any(expected in p for p in problems), problems)
 
+    def test_documentation_is_an_https_address(self):
+        self.assertEqual(self.problems_with("documentation", documentation="https://example.org/manual/"), [])
+        problems = self.problems_with("documentation_http", documentation="http://example.org/manual/")
+        self.assertTrue(any(".documentation" in p for p in problems), problems)
+
     def test_unknown_kind(self):
         manifest = {**GOOD_MANIFEST, "id": "org.hydrocouple.demo", "parts": [{"kind": "driver"}]}
         _, problems = self.first_party("manifest_bad_kind", manifest)

@@ -41,6 +41,7 @@ Save this as `hydrocouple-component.json` and replace every value with your own:
   "vendor": "Example Lab",
   "license": "Apache-2.0",
   "url": "https://github.com/example/rainfall-ensemble",
+  "documentation": "https://example.github.io/rainfall-ensemble/",
   "parts": [
     {
       "kind": "content-pack",
@@ -57,6 +58,8 @@ Save this as `hydrocouple-component.json` and replace every value with your own:
 }
 ```
 
+- `url` and `documentation` are optional. `url` is the project's page; `documentation` is where a
+  user learns how to use the component, such as a manual or a README. The website links to both.
 - `kind` says how a part attaches. [categories.toml](categories.toml) lists the choices under
   `[kinds]`.
 - `sha256` and `size` (in bytes) describe the exact file you attach. To get them, run
