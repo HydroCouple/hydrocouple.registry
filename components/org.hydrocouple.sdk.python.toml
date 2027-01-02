@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.sdk.python"
+repository  = "https://github.com/HydroCouple/HydroCoupleSDK"
+maintainers = ["@HydroCouple"]
+function    = "coupling"
+domains     = []
+keywords    = ["python", "bindings", "sdk", "cmake", "pypi"]

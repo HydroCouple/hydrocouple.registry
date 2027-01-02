@@ -1,0 +1,6 @@
+id          = "org.hydrocouple.interface.python"
+repository  = "https://github.com/HydroCouple/HydroCouple"
+maintainers = ["@HydroCouple"]
+function    = "coupling"
+domains     = []
+keywords    = ["python", "bindings", "interface", "pypi"]

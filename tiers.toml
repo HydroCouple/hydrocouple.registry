@@ -26,3 +26,6 @@
 # it when a new version is published.
 "org.hydrocouple.openswmm.python" = "official"
 "org.hydrocouple.openswmm.wasm" = "official"
+# hydrocouplesdk needs one exact version of hydrocouple: update these two together.
+"org.hydrocouple.interface.python" = "official"
+"org.hydrocouple.sdk.python" = "official"

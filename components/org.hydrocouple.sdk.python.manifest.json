@@ -1,0 +1,20 @@
+{
+  "schema": "hydrocouple.component/1",
+  "id": "org.hydrocouple.sdk.python",
+  "caption": "HydroCouple SDK for Python",
+  "description": "Runs compositions of HydroCouple components from Python, and carries the C++ headers, libraries and CMake package needed to build components.",
+  "version": "2.0.0b4",
+  "vendor": "HydroCouple",
+  "license": "MIT",
+  "url": "https://github.com/HydroCouple/HydroCoupleSDK",
+  "documentation": "https://www.hydrocouple.org/HydroCoupleSDK/guide/python.html",
+  "parts": [
+    {
+      "kind": "library",
+      "install": {
+        "method": "pip",
+        "requirement": "hydrocouplesdk==2.0.0b4"
+      }
+    }
+  ]
+}
